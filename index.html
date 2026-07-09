@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI·디지털 수업 설계안 실습</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%98%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#1e293b; --sub:#64748b; --line:#e2e8f0; --bg:#f1f5f9;
+  --brand:#4f46e5; --brand-soft:#eef2ff; --brand-line:#c7d2fe;
+  --accent:#0d9488; --warn:#b45309; --warn-bg:#fffbeb;
+  --card:#ffffff; --radius:12px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit; cursor:pointer;}
+input,textarea,select{
+  font-family:inherit; font-size:14px; color:var(--ink);
+  border:1px solid var(--line); border-radius:8px; padding:8px 10px;
+  background:#fff; width:100%;
+}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--brand-line); border-color:var(--brand);}
+textarea{resize:vertical; min-height:64px; line-height:1.5;}
+label{font-size:13px; font-weight:700; color:#334155; display:block; margin-bottom:4px;}
+label .opt{font-weight:400; color:var(--sub);}
+.hint{font-size:12px; color:var(--sub); margin-top:3px;}
+.btn{
+  display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line);
+  background:#fff; border-radius:9px; padding:8px 14px; font-size:13.5px; font-weight:600;
+  color:#334155; transition:.15s; white-space:nowrap;
+}
+.btn:hover{border-color:#94a3b8; background:#f8fafc;}
+.btn.primary{background:var(--brand); border-color:var(--brand); color:#fff;}
+.btn.primary:hover{background:#4338ca;}
+.btn.accent{background:var(--accent); border-color:var(--accent); color:#fff;}
+.btn.accent:hover{background:#0f766e;}
+.btn.ghost{border-color:transparent; background:transparent;}
+.btn.ghost:hover{background:#eef2f7;}
+.btn.sm{padding:4px 9px; font-size:12px; border-radius:7px;}
+.btn:disabled{opacity:.45; cursor:default;}
+.chip{
+  display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:600;
+  background:var(--brand-soft); color:var(--brand); border:1px solid var(--brand-line);
+  border-radius:999px; padding:4px 12px;
+}
+
+/* ---------- 홈 ---------- */
+#view-home{max-width:1060px; margin:0 auto; padding:40px 24px 80px; position:relative;}
+.hero{text-align:center; padding:34px 0 10px;}
+.hero .badge{display:inline-block; font-size:13px; font-weight:700; color:var(--brand); background:var(--brand-soft); border:1px solid var(--brand-line); border-radius:999px; padding:5px 16px; margin-bottom:16px;}
+.hero h1{font-size:clamp(24px,3.6vw,34px); font-weight:800; letter-spacing:-.5px;}
+.hero p{color:var(--sub); margin-top:10px; font-size:15.5px;}
+.home-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:34px;}
+@media (max-width:760px){.home-grid{grid-template-columns:1fr;}}
+.doc-card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:26px; text-align:left; transition:.15s; display:block; width:100%;
+}
+.doc-card:hover{border-color:var(--brand); box-shadow:0 6px 20px rgba(79,70,229,.10); transform:translateY(-2px);}
+.doc-card .ico{font-size:30px;}
+.doc-card h3{font-size:18px; margin:10px 0 6px;}
+.doc-card p{font-size:13.5px; color:var(--sub);}
+.doc-card .tag{margin-top:12px; display:inline-block; font-size:12px; color:var(--brand); font-weight:700;}
+.home-sec{margin-top:34px;}
+.home-sec h2{font-size:16px; font-weight:800; margin-bottom:12px; display:flex; align-items:center; gap:8px;}
+.ex-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px;}
+.ex-card{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; text-align:left; transition:.15s;}
+.ex-card:hover{border-color:var(--accent); box-shadow:0 4px 14px rgba(13,148,136,.12);}
+.ex-card .t{font-size:12px; font-weight:700; color:var(--accent);}
+.ex-card h4{font-size:14.5px; margin:5px 0 3px;}
+.ex-card p{font-size:12.5px; color:var(--sub);}
+.draft-card{background:linear-gradient(120deg,#eef2ff,#f0fdfa); border:1px solid var(--brand-line); border-radius:var(--radius); padding:18px 22px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:30px;}
+.draft-card .info{flex:1; min-width:220px;}
+.draft-card h3{font-size:15px;}
+.draft-card p{font-size:13px; color:var(--sub); margin-top:2px;}
+.guide{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:6px 22px; margin-top:34px;}
+.guide summary{font-weight:800; font-size:15px; padding:14px 0; cursor:pointer; list-style:none;}
+.guide summary::before{content:"💡 "; }
+.guide ol{padding:0 4px 18px 22px; color:#334155; font-size:14px;}
+.guide li{margin-bottom:6px;}
+.footer-note{margin-top:46px; text-align:center; font-size:12.5px; color:var(--sub);}
+
+/* ---------- 위저드 ---------- */
+#view-wizard{display:none; min-height:100vh;}
+.topbar{
+  position:sticky; top:0; z-index:40; background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line); padding:10px 18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+}
+.topbar .doc-info{display:flex; align-items:center; gap:8px; flex:1; min-width:200px; overflow:hidden;}
+.topbar .doc-name{font-size:13.5px; font-weight:700; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.autosave{font-size:11.5px; color:var(--sub); white-space:nowrap;}
+.stepnav{display:flex; gap:6px; padding:12px 18px 0; max-width:820px; margin:0 auto; width:100%;}
+.stepnav button{
+  flex:1; border:none; background:transparent; padding:8px 4px 10px; font-size:12.5px; font-weight:700;
+  color:var(--sub); border-bottom:3px solid var(--line); transition:.15s;
+}
+.stepnav button .n{
+  display:inline-flex; width:20px; height:20px; border-radius:50%; background:var(--line); color:#475569;
+  align-items:center; justify-content:center; font-size:11px; margin-right:5px;
+}
+.stepnav button.on{color:var(--brand); border-bottom-color:var(--brand);}
+.stepnav button.on .n{background:var(--brand); color:#fff;}
+.stepnav button.done .n{background:var(--accent); color:#fff;}
+.wizard-body{display:flex; gap:0; align-items:flex-start;}
+.form-pane{flex:1; min-width:0; padding:20px 18px 90px; max-width:860px; margin:0 auto;}
+.preview-pane{
+  display:none; width:44%; max-width:640px; position:sticky; top:106px;
+  height:calc(100vh - 106px); overflow:auto; padding:16px; border-left:1px solid var(--line);
+  background:#e8edf3;
+}
+@media (min-width:1280px){
+  #view-wizard[data-step="1"] .preview-pane,
+  #view-wizard[data-step="2"] .preview-pane,
+  #view-wizard[data-step="3"] .preview-pane,
+  #view-wizard[data-step="4"] .preview-pane{display:block;}
+}
+.preview-pane .pv-label{font-size:12px; font-weight:700; color:var(--sub); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;}
+.step-card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:22px; margin-bottom:16px;}
+.step-card h3{font-size:16px; font-weight:800; margin-bottom:4px;}
+.step-card .desc{font-size:13px; color:var(--sub); margin-bottom:16px;}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+@media (max-width:720px){.grid2,.grid3{grid-template-columns:1fr;}}
+.field{margin-bottom:14px;}
+.ex-tip{margin-top:5px;}
+.ex-tip summary{font-size:12px; color:var(--brand); cursor:pointer; font-weight:600; list-style:none;}
+.ex-tip summary::before{content:"📎 ";}
+.ex-tip .body{font-size:12.5px; color:#475569; background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-top:6px; white-space:pre-wrap;}
+.tip-box{background:var(--warn-bg); border:1px solid #fde68a; border-radius:10px; padding:12px 14px; font-size:13px; color:#78350f; margin-bottom:16px;}
+.tip-box b{color:#92400e;}
+.row-card{border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:14px; background:#fcfdff; position:relative;}
+.row-card .row-head{display:flex; align-items:center; gap:8px; margin-bottom:12px;}
+.row-card .row-title{font-size:13.5px; font-weight:800; color:var(--brand);}
+.row-card .row-tools{margin-left:auto; display:flex; gap:4px;}
+.preset-wrap{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px;}
+.preset-btn{
+  border:1px dashed #94a3b8; background:#fff; border-radius:999px; padding:6px 13px;
+  font-size:12.5px; color:#334155; transition:.15s; text-align:left;
+}
+.preset-btn:hover{border-color:var(--accent); color:var(--accent); background:#f0fdfa;}
+.caution-item{display:flex; gap:8px; align-items:flex-start; margin-bottom:8px;}
+.caution-item .mark{margin-top:9px; color:var(--accent); font-weight:800;}
+.caution-item input{flex:1;}
+.grouping-set{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+.grouping-set label.gcheck{display:inline-flex; align-items:center; gap:5px; font-size:13px; font-weight:600; margin:0; border:1px solid var(--line); padding:6px 12px; border-radius:8px; cursor:pointer; background:#fff;}
+.grouping-set label.gcheck:has(input:checked){border-color:var(--brand); background:var(--brand-soft); color:var(--brand);}
+.grouping-set input[type=checkbox]{width:auto;}
+.time-sum{font-size:13px; font-weight:700; color:var(--accent); background:#f0fdfa; border:1px solid #99f6e4; border-radius:8px; padding:8px 14px; display:inline-block;}
+.time-sum.bad{color:var(--warn); background:var(--warn-bg); border-color:#fde68a;}
+.wiz-footer{display:flex; justify-content:space-between; gap:10px; margin-top:20px;}
+.check-list{list-style:none;}
+.check-list li{font-size:13.5px; padding:5px 0; border-bottom:1px dashed var(--line); display:flex; gap:8px;}
+.export-bar{display:flex; gap:10px; flex-wrap:wrap; margin:14px 0;}
+#step5-pages{background:#e8edf3; border:1px solid var(--line); border-radius:12px; padding:18px; overflow:auto;}
+
+/* ---------- 설계안 문서(1쪽 양식·A4 가로) ---------- */
+.pages-scale{transform-origin:top left;}
+.page{
+  width:297mm; height:209mm; background:#fff; margin:0 auto 18px; position:relative;
+  box-shadow:0 3px 16px rgba(15,23,42,.16); overflow:visible;
+  font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  color:#111827; font-size:9pt; line-height:1.38;
+}
+.abs{position:absolute;}
+.doc-title{position:absolute; left:0; right:0; text-align:center; font-size:15pt; font-weight:800; letter-spacing:-.3px;}
+.sec-label{position:absolute; font-size:10.5pt; font-weight:800; display:flex; align-items:center; gap:2mm; white-space:nowrap;}
+.sec-label::before{content:""; width:3mm; height:3mm; background:var(--brand); border-radius:.9mm;}
+.fit-area{font-size:8.5pt; overflow:hidden;}
+.fit-area table.doc th, .fit-area table.doc td{font-size:inherit;}
+table.doc{width:100%; height:100%; border-collapse:collapse; table-layout:fixed;}
+table.doc th, table.doc td{
+  border:1.1pt solid #334155; padding:1.2mm 1.8mm; vertical-align:top;
+  word-break:break-word; white-space:pre-wrap;
+}
+table.doc th{background:#eef2f7; font-weight:800; text-align:center; vertical-align:middle; white-space:normal;}
+table.doc + table.doc{margin-top:-1.1pt;}
+td.lbl{background:#eef2f7; font-weight:800; text-align:center; vertical-align:middle; white-space:normal;}
+.ov-wrap{display:flex; flex-direction:column; height:100%;}
+.ov-wrap table.doc{height:auto;}
+.ov-wrap table.doc:last-child{flex:1;}
+.cau-label{position:absolute; font-size:9.5pt; font-weight:800; display:flex; align-items:center; gap:1.6mm; white-space:nowrap;}
+.cau-label img{height:6.5mm; width:auto;}
+.cautions-box{border:1.1pt solid #334155; border-radius:1.5mm; padding:2mm 2.4mm; font-size:8pt; background:#fff; overflow:visible;}
+.cautions-box .c-line{margin:.5mm 0; display:flex; gap:1.4mm;}
+.cautions-box .c-line::before{content:"✔"; color:var(--accent); font-weight:800;}
+.act-li{padding-left:3.2mm; text-indent:-3.2mm;}
+.act-li.main::before{content:"▪ ";}
+.act-li.sub{padding-left:6.4mm; text-indent:-2.4mm; color:#1f2937;}
+.act-li.sub::before{content:"- ";}
+.empty-dash{color:#94a3b8;}
+
+/* ── 교수·학습 설계 흐름 레이어 ── */
+.flow-layer{position:absolute; inset:0; font-size:7.5pt; line-height:1.32;}
+.fx-yaxis{position:absolute; width:0; border-left:1.5pt solid #111827;}
+.fx-yaxis::before{content:"▲"; position:absolute; top:-2mm; left:-1.65mm; font-size:7pt; color:#111827;}
+.fx-xaxis{position:absolute; height:0; border-top:1.5pt solid #111827;}
+.fx-xaxis::after{content:"▶"; position:absolute; right:-1mm; top:-1.55mm; font-size:7pt; color:#111827;}
+.fx-line{position:absolute; border-top:1.1pt dotted #64748b;}
+.fx-alab{
+  position:absolute; font-size:8pt; font-weight:800; color:#111827; background:#fff;
+  line-height:1.15; padding:.5mm .8mm; z-index:1; text-align:center;
+}
+.fx-blab{
+  position:absolute; text-align:center; font-size:7.5pt; font-weight:800; color:#111827;
+  line-height:1.15; background:#fff; z-index:1; padding:.5mm 0;
+}
+.fx-blab img{display:block; margin:0 auto .5mm; height:7mm; width:auto;}
+.fx-time{position:absolute; font-size:8pt; font-weight:800; color:#111827;}
+.ucard{position:absolute; z-index:2; break-inside:avoid; line-height:1.32;}
+.ucard .uhead{
+  border-radius:2.6mm 2.6mm 0 0; color:#fff; font-weight:800; text-align:center;
+  font-size:1.07em; padding:.8mm 1mm; width:72%; margin:0 auto; white-space:nowrap; overflow:hidden;
+}
+.ucard .ubody{border:1.3pt solid; border-radius:1.8mm; background:#fff; padding:1.2mm 1.7mm; margin-top:-.2mm;}
+.ucard .utopic{font-weight:800; text-align:center; font-size:1.07em; margin-bottom:.8mm;}
+.ucard .utool{border:1.1pt solid; border-radius:1.4mm; padding:.9mm 1.7mm; margin-top:1mm;}
+.ucard .utool b{font-weight:800;}
+.ucard .act-li{padding-left:2.8mm; text-indent:-2.8mm;}
+.ucard .act-li.sub{padding-left:5.4mm; text-indent:-2.2mm;}
+.uc0 .uhead{background:#7c6ce8;} .uc0 .ubody{border-color:#7c6ce8;} .uc0 .utool{border-color:#7c6ce8; background:#f1eeff;}
+.uc1 .uhead{background:#2fa79b;} .uc1 .ubody{border-color:#2fa79b;} .uc1 .utool{border-color:#2fa79b; background:#e9f7f5;}
+.uc2 .uhead{background:#4596e8;} .uc2 .ubody{border-color:#4596e8;} .uc2 .utool{border-color:#4596e8; background:#ecf4fd;}
+.uc3 .uhead{background:#f0b429;} .uc3 .ubody{border-color:#f0b429;} .uc3 .utool{border-color:#f0b429; background:#fdf6e3;}
+.uc4 .uhead{background:#e05d5d;} .uc4 .ubody{border-color:#e05d5d;} .uc4 .utool{border-color:#e05d5d; background:#fdefef;}
+.uc5 .uhead{background:#5fb96a;} .uc5 .ubody{border-color:#5fb96a;} .uc5 .utool{border-color:#5fb96a; background:#eef8ef;}
+.flow-svg{position:absolute; inset:0; z-index:3; pointer-events:none;}
+
+/* ---------- 평가도구 칩 ---------- */
+.mchips{display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;}
+.mchip{border:1px dashed #94a3b8; background:#fff; border-radius:999px; padding:3px 10px; font-size:12px; color:#475569;}
+.mchip:hover{border-color:var(--brand); color:var(--brand); background:var(--brand-soft);}
+
+/* ---------- 성취기준 모달 ---------- */
+.std-filters{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;}
+.std-filters select{width:auto; min-width:120px;}
+.std-filters input{flex:1; min-width:160px;}
+.std-list{border:1px solid var(--line); border-radius:10px; max-height:46vh; overflow:auto;}
+.std-row{border-bottom:1px solid var(--line); padding:10px 14px;}
+.std-row:last-child{border-bottom:none;}
+.std-row .std-head{display:flex; gap:10px; align-items:flex-start; cursor:pointer;}
+.std-row .std-code{font-weight:800; color:var(--brand); white-space:nowrap; font-size:13px;}
+.std-row .std-text{flex:1; font-size:13.5px;}
+.std-row .std-btn{flex:none;}
+.std-levels{display:none; margin-top:9px; background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:12.5px; color:#334155;}
+.std-row.open .std-levels{display:block;}
+.std-levels .lv{margin-bottom:5px; display:flex; gap:7px;}
+.std-levels .lv b{flex:none; width:58px; color:var(--accent);}
+.std-count{font-size:12px; color:var(--sub); margin:8px 2px 0;}
+
+/* ---------- 모달 ---------- */
+.modal-back{
+  display:none; position:fixed; inset:0; background:rgba(15,23,42,.5); z-index:100;
+  align-items:center; justify-content:center; padding:20px;
+}
+.modal-back.open{display:flex;}
+.modal{
+  background:#fff; border-radius:16px; width:min(760px,100%); max-height:88vh;
+  display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(15,23,42,.3);
+}
+.modal .m-head{padding:18px 22px 0; display:flex; align-items:center; gap:10px;}
+.modal .m-head h3{font-size:17px; font-weight:800; flex:1;}
+.modal .m-tabs{display:flex; gap:6px; padding:14px 22px 0; border-bottom:1px solid var(--line);}
+.modal .m-tabs button{
+  border:none; background:transparent; padding:9px 14px; font-size:13.5px; font-weight:700;
+  color:var(--sub); border-bottom:3px solid transparent; margin-bottom:-1px;
+}
+.modal .m-tabs button.on{color:var(--brand); border-bottom-color:var(--brand);}
+.modal .m-body{padding:18px 22px 22px; overflow:auto;}
+.modal textarea{font-size:12.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; min-height:230px; line-height:1.5;}
+.ai-banner{background:var(--warn-bg); border:1px solid #fde68a; color:#78350f; font-size:12.5px; border-radius:9px; padding:9px 13px; margin-bottom:12px;}
+.toast{
+  position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:#1e293b; color:#fff; font-size:13.5px; font-weight:600; border-radius:999px;
+  padding:10px 22px; opacity:0; pointer-events:none; transition:.25s; z-index:200; max-width:90vw; text-align:center;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+/* ---------- 인쇄 ---------- */
+#print-root{position:absolute; left:-9999px; top:0; width:297mm; visibility:hidden; pointer-events:none;}
+@media print{
+  @page{size:A4 landscape; margin:0;}
+  body{background:#fff;}
+  #app{display:none !important;}
+  .modal-back{display:none !important;}
+  #print-root{position:static; left:auto; width:auto; visibility:visible;}
+  #print-root .page{
+    box-shadow:none; margin:0; width:297mm; height:209mm; overflow:hidden;
+    page-break-after:always; break-after:page;
+  }
+  #print-root .page:last-child{page-break-after:auto; break-after:auto;}
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact;}
+}
+:root[data-theme="dark"]{
+  --ink:#e6edf7; --sub:#aab8cf; --line:#2c3a52; --bg:#0d1420;
+  --brand:#8b93ff; --brand-soft:#232447; --brand-line:#44468a;
+  --accent:#2fbfae; --warn:#f0b429; --warn-bg:#2a2310;
+  --card:#16202f;
+}
+html[data-theme="dark"] input, html[data-theme="dark"] textarea, html[data-theme="dark"] select{
+  background:#0f1929; color:var(--ink); border-color:var(--line);
+}
+html[data-theme="dark"] label{color:#c3cede;}
+html[data-theme="dark"] .btn{background:#16202f; color:#cbd5e1; border-color:var(--line);}
+html[data-theme="dark"] .btn:hover{background:#1d2b42; border-color:#48587a;}
+html[data-theme="dark"] .btn.primary{background:#4f46e5; border-color:#4f46e5; color:#fff;}
+html[data-theme="dark"] .btn.accent{background:#0d9488; border-color:#0d9488; color:#fff;}
+html[data-theme="dark"] .btn.ghost{background:transparent; border-color:transparent;}
+html[data-theme="dark"] .btn.ghost:hover{background:#1d2b42;}
+html[data-theme="dark"] .topbar{background:rgba(13,20,32,.92); border-color:var(--line);}
+html[data-theme="dark"] .doc-name{color:#cbd5e1;}
+html[data-theme="dark"] .stepnav button .n{background:#2c3a52; color:#cbd5e1;}
+html[data-theme="dark"] .row-card{background:#121b2a; border-color:var(--line);}
+html[data-theme="dark"] .preset-btn{background:#0f1929; color:#b6c2d4; border-color:#48587a;}
+html[data-theme="dark"] .preset-btn:hover{background:#11302b; color:var(--accent); border-color:var(--accent);}
+html[data-theme="dark"] .grouping-set label.gcheck{background:#0f1929; border-color:var(--line);}
+html[data-theme="dark"] .tip-box{background:var(--warn-bg); border-color:#5b4a12; color:#e7cf8f;}
+html[data-theme="dark"] .tip-box b{color:#f4d97a;}
+html[data-theme="dark"] .ai-banner{background:var(--warn-bg); border-color:#5b4a12; color:#e7cf8f;}
+html[data-theme="dark"] .ex-tip .body{background:#0f1929; border-color:var(--line); color:#b6c2d4;}
+html[data-theme="dark"] .draft-card{background:linear-gradient(120deg,#1d2442,#11302c); border-color:var(--brand-line);}
+html[data-theme="dark"] .modal{background:var(--card);}
+html[data-theme="dark"] .std-levels{background:#0f1929; border-color:var(--line); color:#b6c2d4;}
+html[data-theme="dark"] .mchip{background:#0f1929; color:#9fb0c7; border-color:#48587a;}
+html[data-theme="dark"] .mchip:hover{background:var(--brand-soft); color:var(--brand); border-color:var(--brand);}
+html[data-theme="dark"] .time-sum{background:#0d2b27; border-color:#155e54;}
+html[data-theme="dark"] .time-sum.bad{background:var(--warn-bg); border-color:#5b4a12;}
+html[data-theme="dark"] .preview-pane{background:#0a101a; border-color:var(--line);}
+html[data-theme="dark"] #step5-pages{background:#0a101a; border-color:var(--line);}
+html[data-theme="dark"] .hero h1{color:var(--ink);}
+html[data-theme="dark"] .step-card h3, html[data-theme="dark"] .home-sec h2, html[data-theme="dark"] .guide summary,
+html[data-theme="dark"] .draft-card h3, html[data-theme="dark"] .modal .m-head h3{color:var(--ink);}
+html[data-theme="dark"] .guide ol{color:#b6c2d4;}
+html[data-theme="dark"] .doc-name{color:#cbd5e1;}
+html[data-theme="dark"] .doc-card h3, html[data-theme="dark"] .ex-card h4,
+html[data-theme="dark"] .hero h1, html[data-theme="dark"] .step-card h3,
+html[data-theme="dark"] .home-sec h2, html[data-theme="dark"] .guide summary,
+html[data-theme="dark"] .draft-card h3, html[data-theme="dark"] .modal .m-head h3,
+html[data-theme="dark"] .row-card label, html[data-theme="dark"] .check-list li{color:var(--ink);}
+html[data-theme="dark"] .doc-card p, html[data-theme="dark"] .ex-card p,
+html[data-theme="dark"] .hero p, html[data-theme="dark"] .step-card .desc,
+html[data-theme="dark"] .draft-card p, html[data-theme="dark"] .hint,
+html[data-theme="dark"] .footer-note, html[data-theme="dark"] .autosave,
+html[data-theme="dark"] .std-count{color:#b9c6da;}
+html[data-theme="dark"] .guide ol, html[data-theme="dark"] .std-levels,
+html[data-theme="dark"] .ex-tip .body{color:#b9c6da;}
+html[data-theme="dark"] .ex-card .t{color:#3ce0cb;}
+html[data-theme="dark"] .doc-card .tag, html[data-theme="dark"] .std-row .std-code{color:var(--brand);}
+html[data-theme="dark"] .stepnav button{color:var(--sub);}
+html[data-theme="dark"] .stepnav button.on{color:var(--brand);}
+html[data-theme="dark"] .ex-tip summary{color:var(--brand);}
+html[data-theme="dark"] .caution-item input{background:#0f1929;}
+html[data-theme="dark"] .std-row .std-text{color:var(--ink);}
+html[data-theme="dark"] .wiz-footer .btn:disabled{opacity:.35;}
+html[data-theme="dark"] .doc-card, html[data-theme="dark"] .ex-card,
+html[data-theme="dark"] .guide, html[data-theme="dark"] .step-card{background:var(--card); border-color:var(--line);}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══════════ 홈 ═══════════ -->
+  <section id="view-home">
+    <button class="btn ghost" data-action="toggle-theme" title="라이트/다크 모드 전환" style="position:absolute; top:14px; right:16px; font-size:17px;">🌙</button>
+    <div class="hero">
+      <span class="badge">인공지능 활용 선도교사 활용연수 · 수업 설계안 실습</span>
+      <h1>📘 AI·디지털 도구 활용<br>교수·학습 설계안 만들기</h1>
+      <p>내용만 입력하면 연수 양식 그대로 완성됩니다. 서식 편집은 앱에게 맡기세요.</p>
+    </div>
+
+    <div id="draft-slot"></div>
+
+    <div class="home-grid">
+      <button class="doc-card" data-action="new-doc" data-type="unit">
+        <span class="ico">🗂️</span>
+        <h3>단원 교수·학습 설계안</h3>
+        <p>핵심 아이디어와 단원 재구성 의도를 중심으로, 여러 차시의 탐구 흐름을 설계합니다.</p>
+        <span class="tag">새로 만들기 →</span>
+      </button>
+      <button class="doc-card" data-action="new-doc" data-type="lesson">
+        <span class="ico">📝</span>
+        <h3>차시 교수·학습 설계안</h3>
+        <p>한 차시(블록) 수업을 단계별 활동·학습 형태·시간 배분까지 설계합니다.</p>
+        <span class="tag">새로 만들기 →</span>
+      </button>
+    </div>
+
+    <div class="home-sec">
+      <h2>🌱 예시안을 불러와 수정하며 시작하기</h2>
+      <div class="ex-grid" id="example-grid"></div>
+    </div>
+
+    <div class="home-sec" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <button class="btn" data-action="import-json">📂 저장한 JSON 파일 불러오기</button>
+      <span class="hint">이전에 [JSON 저장]으로 내려받은 설계안을 이어서 편집할 수 있어요.</span>
+    </div>
+
+    <details class="guide">
+      <summary>처음이신가요? 실습 흐름 안내</summary>
+      <ol>
+        <li><b>문서 종류 선택</b> — 단원 설계안 또는 차시 설계안을 고르거나, 예시안을 불러옵니다.</li>
+        <li><b>1~4단계 입력</b> — 기본 정보·개요 → 과정 중심 평가 → 유의사항 → 수업 흐름 순서로 채웁니다. 각 항목의 <b>📎 예시 보기</b>를 참고하세요.</li>
+        <li><b>🤖 AI 초안 도우미</b> — 프롬프트를 복사해 챗봇(챗GPT·Gemini·클로드 등)에 붙여넣고, 응답(JSON)을 다시 붙여넣으면 초안이 자동으로 채워집니다. <b>AI 초안은 반드시 검토·수정 후 사용하세요.</b></li>
+        <li><b>미리보기·출력</b> — 완성된 양식을 확인하고 PDF(인쇄) 또는 DOCX로 내려받아 제출합니다.</li>
+        <li>작성 내용은 이 브라우저에 <b>자동 저장</b>되며, JSON 파일로도 보관할 수 있습니다.</li>
+      </ol>
+    </details>
+
+    <p class="footer-note">모든 데이터는 내 기기(브라우저)에만 저장됩니다 · AI가 제안한 내용은 그대로 옮기지 않고 교사의 검토를 거쳐 사용합니다</p>
+    <p class="footer-note" style="margin-top:10px;">설계안 양식·예시안: KERIS(한국교육학술정보원) 인공지능 활용 선도교사 연수 자료 · 성취기준·성취수준: 2022 개정 교육과정에 따른 성취수준(한국교육과정평가원)<br>ⓒ 2026. 포항양덕초등학교 김정준. 교육 목적으로 자유롭게 활용할 수 있습니다.</p>
+  </section>
+
+  <!-- ═══════════ 위저드 ═══════════ -->
+  <section id="view-wizard" data-step="1">
+    <div class="topbar">
+      <button class="btn ghost" data-action="go-home">🏠 홈</button>
+      <div class="doc-info">
+        <span class="chip" id="doc-type-chip">차시</span>
+        <span class="doc-name" id="doc-name">새 설계안</span>
+        <span class="autosave" id="autosave-label"></span>
+      </div>
+      <button class="btn ghost" data-action="toggle-theme" title="라이트/다크 모드 전환">🌙</button>
+      <button class="btn accent" data-action="open-ai">🤖 AI 초안 도우미</button>
+      <button class="btn" data-action="download-json">💾 JSON 저장</button>
+      <button class="btn" data-action="import-json">📂 불러오기</button>
+    </div>
+    <nav class="stepnav" id="stepnav"></nav>
+    <div class="wizard-body">
+      <div class="form-pane" id="step-content"></div>
+      <aside class="preview-pane">
+        <div class="pv-label"><span>실시간 미리보기</span><span id="pv-pageinfo"></span></div>
+        <div id="side-preview"></div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<!-- AI 모달 -->
+<div class="modal-back" id="ai-modal">
+  <div class="modal">
+    <div class="m-head">
+      <h3>🤖 AI 초안 도우미</h3>
+      <button class="btn ghost" data-action="close-ai">✕ 닫기</button>
+    </div>
+    <div class="m-tabs">
+      <button class="on" data-action="ai-tab" data-tab="prompt">① 프롬프트 복사</button>
+      <button data-action="ai-tab" data-tab="paste">② AI 응답 붙여넣기</button>
+    </div>
+    <div class="m-body">
+      <div id="ai-tab-prompt">
+        <div class="ai-banner">🔑 <b>API 키·서버가 전혀 필요 없어요.</b> 아래 프롬프트를 복사해 평소 쓰시는 <b>챗GPT, Gemini(제미나이), 클로드 등 생성형 AI</b>에 붙여넣고, AI의 응답을 ② 탭에 붙여넣으면 끝! (1단계에서 교과·단원·성취기준을 먼저 입력할수록 더 알맞은 초안이 나와요)</div>
+        <textarea id="ai-prompt-text" readonly></textarea>
+        <div style="display:flex; gap:10px; margin-top:12px;">
+          <button class="btn primary" data-action="copy-prompt">📋 프롬프트 복사하기</button>
+        </div>
+      </div>
+      <div id="ai-tab-paste" style="display:none;">
+        <div class="ai-banner">⚠️ <b>AI 초안은 '제안'일 뿐입니다.</b> 적용 후 우리 반 학생과 수업 상황에 맞게 반드시 검토·수정하세요. (기존 입력 내용은 덮어써집니다)</div>
+        <textarea id="ai-paste-text" placeholder="AI가 출력한 JSON 응답을 그대로 붙여넣으세요. { 로 시작하는 부분부터 } 까지 모두 포함해도 되고, 앞뒤에 다른 문장이 섞여 있어도 괜찮습니다."></textarea>
+        <div style="display:flex; gap:10px; margin-top:12px;">
+          <button class="btn primary" data-action="apply-ai">✨ 초안 적용하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 성취기준·성취수준 모달 -->
+<div class="modal-back" id="std-modal">
+  <div class="modal">
+    <div class="m-head">
+      <h3>📚 성취기준·성취수준 찾기</h3>
+      <button class="btn ghost" data-action="close-std">✕ 닫기</button>
+    </div>
+    <div class="m-body">
+      <div class="ai-banner" id="std-mode-banner"></div>
+      <div class="std-filters">
+        <select id="std-grade"></select>
+        <select id="std-subject"></select>
+        <input id="std-q" placeholder="🔍 검색 (예: 지역, 분수, [4사06-01])">
+      </div>
+      <div class="std-list" id="std-list"></div>
+      <div class="std-count" id="std-count"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="print-root"></div>
+<input type="file" id="file-input" accept=".json,application/json" style="display:none;">
+
+<script src="standards-data.js"></script>
+<script>
+'use strict';
+/* ═══════════════════ 상수 · 데이터 ═══════════════════ */
+const LS_KEY = 'aidt-plan-designer-v1';
+const SUBJECTS = ['국어','사회','도덕','수학','과학','실과','체육','음악','미술','영어','창의적 체험활동'];
+const DOMAINS = ['지식·이해','과정·기능','가치·태도'];
+const INQUIRIES = ['구조화된 탐구','안내된 탐구','개방형 탐구'];
+const GROUPINGS = ['전체','모둠','개별'];
+
+const CAUTION_PRESETS = [
+  'AI 검색·생성 결과를 그대로 활용하지 않고 신뢰성을 확인한다.',
+  '자료의 출처를 확인하고 저작권을 지켜 올바르게 활용한다.',
+  '개인정보가 포함된 사진·자료는 입력하거나 사용하지 않는다.',
+  '디지털 시민성을 바탕으로 책임 있게 참여한다.',
+  'AI가 제안한 내용을 그대로 옮기지 않고 검토 후 수정하여 사용한다.',
+  'AI 활용 과정에서 발생할 수 있는 오류와 한계를 이해하고 비판적으로 수용한다.',
+  '온라인 공유 공간에는 비난보다 질문과 보완 제안 중심으로 댓글을 작성한다.',
+  '저작권이 허용된 이미지·음원만 사용하고, 출처가 필요한 자료는 반드시 표시한다.'
+];
+
+const TOOL_LIBRARY = [
+  ['패들렛(Padlet)','의견·산출물 공유, 동료 피드백'],
+  ['캔바(Canva)','카드뉴스·포스터 등 시각화 제작'],
+  ['생성형 AI(챗봇)','검토 질문 생성, 아이디어 확장'],
+  ['네이버 스마트렌즈/구글 렌즈','이미지 검색, 사물·문화재 정보 탐색'],
+  ['구글 문서(Docs)','모둠 공동 작성'],
+  ['국가법령정보센터','실제 법률 자료 탐색'],
+  ['인터넷 검색','자료 조사·수집'],
+  ['전자칠판','자료 제시, 학습 동기 유발'],
+  ['그림→음악 생성 AI','그림의 느낌을 음악으로 변환'],
+  ['띵커벨/멘티미터','실시간 의견 수집, 퀴즈'],
+  ['AI 코스웨어','수준별 맞춤 학습·보충'],
+];
+
+const FEEDBACK_SCAFFOLD = {
+  adv: '다양한 자료를 바탕으로 ○○을(를) 구체적으로 설명(수행)할 수 있다.',
+  base: '○○을(를) 설명(수행)할 수 있다.',
+  low: '교사나 친구의 도움을 받아 ○○을(를) 부분적으로 설명(수행)할 수 있다.'
+};
+
+const METHOD_PRESETS = ['관찰평가','자기평가','동료평가','발표','활동지','포트폴리오','작품평가','구술평가','서·논술형','체크리스트','프로젝트','실기평가'];
+
+/* ─────── 성취기준·성취수준 데이터 (standards-data.js) ─────── */
+const STD_DATA = Array.isArray(window.STANDARDS) ? window.STANDARDS : [];
+const STD_SUBJ = {'국':'국어','수':'수학','사':'사회','과':'과학','도':'도덕','체':'체육','음':'음악','미':'미술',
+                  '영':'영어','실':'실과','바':'바른 생활','슬':'슬기로운 생활','즐':'즐거운 생활'};
+const STD_GRADE = {'2':'1~2학년군','4':'3~4학년군','6':'5~6학년군'};
+function stdSubject(c){ const m=c.match(/^\d([가-힣]{1,2})/); return m?(STD_SUBJ[m[1]]||m[1]):''; }
+function stdGrade(c){ return STD_GRADE[c[0]]||''; }
+
+/* ─────── 내장 예시안 (연수 예시안 4종) ─────── */
+const EXAMPLES = {
+  lesson_social: {
+    label: '차시 · 초등 사회', title: '우리 지역의 역사 조사하기', desc: '4학년 · 스마트렌즈·패들렛으로 지역 역사 탐구',
+    doc: {
+      docType: 'lesson',
+      meta: { subject:'사회', gradeSemester:'4학년 1학기', unit:'2. 우리 지역의 국가유산', period:'9~10차시', target:'초등학교 4학년', teacher:'○○○' },
+      overview: {
+        topic:'우리 지역의 역사 조사하기',
+        standards:'[4사06-01] 지역의 박물관, 기념관, 유적지 등을 체험하고 지역의 역사를 이해한다.',
+        question:'우리 지역은 어떤 역사를 가지고 있을까?',
+        tools:'네이버 스마트렌즈(또는 구글 렌즈)\n패들렛\n인터넷 검색',
+        intent:'학생들이 디지털 도구를 활용하여 우리 지역의 역사 자료를 탐색하고 조사하는 과정을 통해 지역의 변화 모습과 역사적 특징을 이해하도록 한다. 또한 조사 결과를 정리·공유하며 탐구 능력과 지역에 대한 관심을 기를 수 있도록 한다.',
+        analysis:'학생들은 현재 지역의 모습에는 익숙하지만 지역의 역사에 대한 이해는 부족함\n디지털 기기를 활용한 자료 탐색에는 흥미를 보이나 자료의 신뢰성을 판단하는 경험은 부족함\n조사 활동을 통해 지역에 대한 관심과 탐구 능력을 신장할 필요가 있음'
+      },
+      assessment: [
+        { domain:'지식·이해', element:'우리 지역의 역사적 특징을 설명할 수 있다.',
+          adv:'다양한 자료를 바탕으로 우리 지역의 역사적 특징을 구체적으로 설명할 수 있다.',
+          base:'우리 지역의 역사적 특징을 설명할 수 있다.',
+          low:'교사 또는 친구의 도움을 받아 우리 지역의 역사적 특징을 부분적으로 설명할 수 있다.',
+          method:'관찰, 발표' },
+        { domain:'과정·기능', element:'자료를 조사·분석할 수 있다.',
+          adv:'다양한 디지털 자료를 스스로 탐색하고 비교·분석할 수 있다.',
+          base:'디지털 자료를 탐색하여 필요한 정보를 찾을 수 있다.',
+          low:'교사 또는 친구의 도움을 받아 디지털 자료를 탐색할 수 있다.',
+          method:'활동지, 관찰' },
+        { domain:'가치·태도', element:'탐구 활동에 적극 참여한다.',
+          adv:'모둠 활동에 주도적으로 참여하고 의견을 제시할 수 있다.',
+          base:'모둠 활동에 성실하게 참여할 수 있다.',
+          low:'모둠 활동에 참여하는데 교사의 도움이 필요하다.',
+          method:'관찰' }
+      ],
+      cautions: [
+        'AI 이미지 검색 결과를 그대로 활용하지 않고 신뢰성을 확인한다.',
+        '자료의 출처를 확인하고 올바르게 활용한다.',
+        '개인정보가 포함된 사진은 사용하지 않는다.',
+        '디지털 시민성을 바탕으로 책임 있게 참여한다.'
+      ],
+      flow: [
+        { stage:'관심 갖기', min:10, grouping:['전체'], title:'우리 지역의 옛 모습 살펴보기',
+          acts:'▪ 옛날 우리 지역 사진 제시\n- 사진 관찰하기\n▪ 현재 모습과 비교하기\n- 달라진 점 이야기하기\n▪ 학습 문제 확인\n- 궁금한 점 생각하기',
+          tool:'전자칠판, 옛 사진 자료', role:'학습 동기 유발' },
+        { stage:'계획하기', min:20, grouping:['모둠'], title:'무엇을 조사할까?',
+          acts:'▪ 조사 주제 안내\n- 모둠별 조사 주제 선정\n▪ 조사 방법 설명\n- 역할 분담하기\n- 조사 계획 작성하기\n▪ <예시 주제> 학교의 역사, 지역 명소의 역사, 마을의 역사, 지역 축제의 역사',
+          tool:'패들렛', role:'조사 계획 공유' },
+        { stage:'탐색하기', min:40, grouping:['개별','모둠'], title:'우리 지역의 역사 찾아보기',
+          acts:'▪ 자료 탐색 방법 안내\n▪ 조사 활동 지원\n- 인터넷 검색\n- 스마트렌즈 활용\n- 자료 수집 및 정리',
+          tool:'스마트렌즈, 인터넷 검색, 태블릿', role:'역사 자료 탐색 및 수집' },
+        { stage:'정리하기', min:10, grouping:['전체'], title:'우리 지역의 역사 조사 내용 정리하기',
+          acts:'▪ 조사 결과 정리 방법 안내\n- 핵심 내용 정리\n- 다음 차시 발표 준비',
+          tool:'패들렛', role:'조사 결과 공유' }
+      ]
+    }
+  },
+  lesson_music: {
+    label: '차시 · 초등 음악', title: 'AI와 함께 나의 이야기를 음악으로', desc: '6학년 · 그림→음악 생성 AI로 감정 표현',
+    doc: {
+      docType: 'lesson',
+      meta: { subject:'음악', gradeSemester:'6학년 1학기', unit:'미술관 음악', period:'2차시', target:'초등학교 6학년', teacher:'○○○' },
+      overview: {
+        topic:'AI와 함께 나의 이야기를 음악으로 표현하기',
+        standards:'[6음03-01] 느낌과 아이디어를 떠올려 여러 매체나 방법을 자신감 있게 표현한다.',
+        question:'나의 경험과 감정을 음악으로 표현하면 어떤 느낌이 전달될까?',
+        tools:'그림→음악 생성 AI',
+        intent:'본 수업은 학생들이 자신의 경험과 감정을 다양한 방법으로 음악적으로 표현하는 데 목적이 있다. 학생들은 자신이 가장 행복했던 순간이나 기억에 남는 경험 등을 떠올려 그림으로 표현하고, AI·디지털 도구를 활용하여 이를 음악으로 변환해 본다. 이를 통해 음악이 생각과 느낌을 전달하는 표현 수단임을 이해하고, 다양한 매체를 활용한 음악 창작 경험을 할 수 있도록 한다.',
+        analysis:'학생들은 음악을 감상하는 활동에는 익숙하지만 자신의 감정과 경험을 음악으로 표현하는 경험은 부족함\nAI·디지털 도구 활용에 높은 관심을 보이며, 다양한 매체를 활용한 음악 표현 활동에 적극적으로 참여하는 경향이 있음'
+      },
+      assessment: [
+        { domain:'지식·이해', element:'음악이 생각과 느낌을 나타낼 수 있음을 이해한다.',
+          adv:'그림에 담긴 경험과 감정이 음악의 빠르기, 분위기, 느낌 등과 어떻게 연결되는지 구체적으로 설명할 수 있다.',
+          base:'그림에 담긴 경험과 감정이 음악으로 표현될 수 있음을 설명할 수 있다.',
+          low:'그림과 음악을 보고 들으며 비슷한 느낌을 찾을 수 있다.',
+          method:'발표평가' },
+        { domain:'과정·기능', element:'자신의 경험과 감정을 음악으로 표현한다.',
+          adv:'자신의 경험과 감정을 창의적으로 표현하고 음악과 그림의 연결성을 효과적으로 설명할 수 있다.',
+          base:'자신의 경험과 감정을 그림과 음악으로 표현할 수 있다.',
+          low:'도움을 받아 자신의 경험과 감정을 그림과 음악으로 표현할 수 있다.',
+          method:'작품평가, 자기평가' },
+        { domain:'가치·태도', element:'친구의 작품을 존중하며 감상한다.',
+          adv:'친구의 작품을 존중하며 적극적으로 감상 의견을 나눈다.',
+          base:'친구의 작품을 바르게 감상하고 의견을 나눈다.',
+          low:'친구의 작품을 감상하는 태도를 보인다.',
+          method:'관찰평가, 자기평가' }
+      ],
+      cautions: [
+        'AI가 생성한 음악은 참고 자료로 활용하며, 결과를 그대로 수용하지 않고 자신의 생각과 비교하며 감상한다.',
+        '개인정보가 포함된 사진이나 자료를 입력하지 않는다.',
+        'AI가 생성한 결과물의 저작권 및 출처를 존중한다.',
+        '친구의 작품과 생성 결과를 존중하며 올바른 디지털 시민 의식을 실천한다.',
+        'AI 활용 과정에서 발생할 수 있는 오류나 한계를 이해하고 비판적으로 수용한다.'
+      ],
+      flow: [
+        { stage:'마음을 떠올려요', min:10, grouping:['전체'], title:'나의 이야기 찾기',
+          acts:'▪ 그림이 음악으로 변환된 예시 작품 제시\n- 그림과 음악이 주는 느낌 이야기하기\n- 내가 표현하고 싶은 추억 또는 경험 정하기',
+          tool:'전자칠판', role:'그림과 음악의 연결 경험 제공' },
+        { stage:'이야기를 그려요', min:25, grouping:['개별'], title:'나의 이야기 표현하기',
+          acts:'▪ 주제 예시 제시(행복했던 순간, 미래의 나, 가족과의 추억 등)\n- 자신의 이야기를 그림으로 표현하기\n- 그림에 담긴 의미 정리하기',
+          tool:'태블릿 또는 그림 도구', role:'생각과 감정 시각화' },
+        { stage:'음악으로 바꾸어요', min:25, grouping:['개별'], title:'AI 음악 만들기',
+          acts:'▪ AI 활용 방법 안내\n- 그림을 음악으로 변환하기\n- 생성된 음악 감상하기\n- 그림과 음악의 어울림 확인하기',
+          tool:'그림→음악 생성 AI', role:'그림의 느낌을 음악으로 표현' },
+        { stage:'음악으로 들려주어요', min:20, grouping:['전체'], title:'나의 이야기 음악회',
+          acts:'- 그림과 함께 음악 발표하기\n- 친구 작품 감상하기\n- 인상 깊었던 점 나누기',
+          tool:'전자칠판', role:'음악을 통한 이야기 공유' }
+      ]
+    }
+  },
+  unit_social: {
+    label: '단원 · 초등 사회', title: '민주주의와 시민 참여 (법률안 만들기)', desc: '6학년 · 생성형 AI·패들렛·캔바로 입법 과정 탐구',
+    doc: {
+      docType: 'unit',
+      meta: { subject:'사회', gradeSemester:'6학년 1학기', unit:'2. 민주주의와 시민 참여', period:'1~6차시', target:'초등학교 6학년', teacher:'○○○' },
+      overview: {
+        topic:'다양한 정치 주체가 정치 과정에 참여하며 민주주의는 여러 제도와 시민 참여를 통해 실현된다.',
+        standards:'[6사08-02] 민주 국가에서 국회, 행정부, 법원이 하는 일에 대해 이해하고, 각 국가 기관의 권력을 분립하는 이유를 탐색한다.',
+        question:'우리 생활 속 문제를 해결하는 좋은 법률안은 어떤 조건을 갖추어야 할까?',
+        tools:'생성형 AI\nPadlet\nCanva\n국가법령정보센터',
+        intent:'교과서의 법률안 작성 활동을 바탕으로 하되, 법률안을 빠르게 완성하는 활동보다 \'좋은 법률안으로 다듬는 과정\'에 중점을 둔다. 학생들은 먼저 생활 속 문제를 발견하고 자신들의 언어로 법률안 초안을 작성한다. 이후 생성형 AI를 활용해 법률안이 공정한지, 실현 가능한지, 다른 사람의 권리를 침해하지 않는지 점검하는 질문을 만든다. Padlet에서는 다른 모둠의 법률안에 질문과 보완 의견을 남기며 민주적 심사 과정을 경험하고, Canva를 활용해 최종 법률안을 카드뉴스나 포스터로 시각화한다. 이를 통해 국회의 입법 기능을 실제적인 문제 해결 과정으로 이해하고, AI를 비판적으로 활용하는 태도를 기르도록 한다.',
+        analysis:'6학년 학생들은 법률안의 형식이나 조문 표현을 낯설게 느낄 수 있으며, 생활 속 불편을 곧바로 법으로 정하면 된다고 단순하게 생각할 수 있다. 따라서 법률안 작성 전에 문제가 공동체 차원의 문제인지 살펴보고, 법률안 작성 후에는 그 법이 누구에게 어떤 영향을 미칠지 검토하는 과정이 필요하다. 또한 AI가 제시한 문장을 그대로 옮기지 않도록, AI는 \'작성 도구\'보다 \'검토 질문 생성 도구\'로 활용한다. 과제는 생활 문제 해결 법률안 작성이지만, 평가의 초점은 초안 작성, AI 질문 활용, 동료 심사, 수정·보완, 시각화 발표의 과정에 둔다.'
+      },
+      assessment: [
+        { domain:'지식·이해', element:'생활 속 문제를 법률안 주제로 선정하고 필요성을 설명할 수 있는가?',
+          adv:'문제 상황, 원인, 영향을 구체적으로 연결하여 법률 제정의 필요성을 설득력 있게 설명함.',
+          base:'문제 상황과 법률안의 필요성을 설명하였으나 누구에게 어떤 영향을 주는지에 대한 추가적인 설명이 필요함.',
+          low:'문제는 찾았지만 왜 법률이 필요한지 설명이 부족함.',
+          method:'문제 발견 활동지, 모둠 토의 기록' },
+        { domain:'과정·기능', element:'AI를 활용해 법률안 심사 질문을 만들고 비판적으로 검토할 수 있는가?',
+          adv:'AI가 만든 질문 중 필요한 것을 골라 법률안 수정에 활용했고, 반영하지 않은 명확한 이유를 설명함.',
+          base:'AI 질문을 참고하여 법률안을 점검하였으나 어떤 질문이 검토에 효과적이었는지 파악하기 어려워함.',
+          low:'AI가 만든 질문을 그대로 사용하고 법률안 점검에 활용하지 못함.',
+          method:'AI 대화 기록, 심사 질문표' },
+        { domain:'가치·태도', element:'최종 법률안을 시각화하여 발표할 수 있는가?',
+          adv:'법률안의 목적, 핵심 조문, 기대 효과가 시각 자료에 명확하게 드러나도록 제작하고 발표함.',
+          base:'법률안의 주요 내용을 시각 자료에 제시하였으나 명확하게 핵심이 잘 드러나지 않음.',
+          low:'시각 자료는 만들었지만 법률안의 핵심 내용이 부족함.',
+          method:'Canva 산출물, 발표평가' }
+      ],
+      cautions: [
+        '학생들이 먼저 자신의 생각으로 법률안 초안을 작성한 뒤 AI 피드백을 받도록 하며, AI가 제안한 내용을 그대로 옮기지 않도록 함.',
+        '국가법령정보센터의 법률 문장은 그대로 베끼지 않고 법률안의 구조와 표현 방식을 이해하는 참고 자료로만 활용함.',
+        'Padlet에 댓글을 남길 때에는 비난이나 평가보다 질문과 보완 제안 중심으로 작성하도록 지도함.',
+        'Canva에서 이미지를 사용할 때에는 저작권이 허용된 요소를 사용하고, 출처가 필요한 자료는 반드시 표시하도록 지도함.'
+      ],
+      flow: [
+        { range:'1차시', topic:'우리 생활 속 문제, 법률안 주제로 정하기', inquiry:'구조화된 탐구',
+          acts:'▪ 문제 발견하기\n- 생활 주변에서 함께 해결하고 싶은 문제 떠올리기\n- 문제를 개인의 불편과 공동체의 문제로 나누어 살펴보기\n- 패들렛에 각자 찾은 문제 올리고 비슷한 주제로 묶기\n▪ 법률안 주제 선정\n- 해결하고 싶은 문제 정하기\n- 원인, 영향을 받는 사람, 해결의 필요성을 모둠 토의로 판단하고 정리하기',
+          tool:'패들렛, 디지털 활동지', role:'생활 문제 공유 및 법률안 주제 선정 지원' },
+        { range:'2~3차시', topic:'법률안 초안 만들기', inquiry:'안내된 탐구',
+          acts:'▪ 법률안 구성 요소 알아보기\n- 국가법령정보센터에서 실제 법률의 형식 살펴보기\n▪ 초안 작성하기\n- 모둠별로 법률안 제목, 제안 이유, 목적 등을 작성하기\n- 생성형 AI에 초안을 넣어 검토형 질문하여 수정하기',
+          tool:'국가법령정보센터, 생성형 AI, 구글 문서 또는 활동지', role:'법률안 구성 요소 이해 및 초안 작성 지원' },
+        { range:'4~5차시', topic:'좋은 법률안 만들기', inquiry:'안내된 탐구',
+          acts:'▪ 법률안 심사 기준 만들기\n- 좋은 법률안 조건 함께 정하기\n- AI 심사 질문 활용하기: 법률안의 공정성, 실현가능성, 예상되는 문제점 등을 점검하는 질문 생성 요청하기\n- 필요한 질문 선택하기\n- 질문에 답하며 법률안 수정하기\n▪ 동료 심사하기\n- 패들렛에 게시하고 다른 모둠의 법률안 읽고 댓글 남기기',
+          tool:'생성형 AI, Padlet, 심사 기준표', role:'법률안 심사 질문 생성, 동료 검토, 수정·보완 지원' },
+        { range:'6차시', topic:'우리반 법률안 심사회', inquiry:'개방형 탐구',
+          acts:'▪ 최종 법률안 시각화하기\n- 캔바 활용하여 법률안을 카드뉴스, 포스터 등으로 제작하기\n- 시각자료에 법률안의 핵심이 잘 드러나도록 표현하기\n▪ 법률안 발표하고 심사하기\n- 모둠별로 최종 법률안 발표하기\n- AI 질문과 동료 의견 반영 여부 설명하기\n▪ 배움 정리하기\n- 좋은 법률안의 조건 정리하기\n- AI 활용 시 어떤 점을 조심해야 하는지 성찰하기',
+          tool:'Canva, Padlet, 발표 자료', role:'최종 법률안 시각화, 발표 공유, 성찰 지원' }
+      ]
+    }
+  },
+  unit_korean: {
+    label: '단원 · 초등 국어', title: '「소나기」 감정 낭독극 만들기', desc: '6학년 · 챗봇·캔바로 문학 작품 표현 탐구',
+    doc: {
+      docType: 'unit',
+      meta: { subject:'국어', gradeSemester:'6학년 1학기', unit:'독서 단원', period:'1~6차시', target:'초등학교 6학년', teacher:'○○○' },
+      overview: {
+        topic:'문학은 인간의 삶을 언어로 형상화한 작품을 통해 즐거움과 깨달음을 얻고 타자와 소통하는 행위이다.',
+        standards:'[6국05-04] 인상적인 부분을 중심으로 작품에 대한 의견을 나눈다.',
+        question:'문학 작품을 읽는 일은 나와 다른 사람의 마음과 삶을 이해하는 데 어떤 도움을 줄까?',
+        tools:'챗봇\nPadlet\nCanva\nGoogle Docs',
+        intent:'이 수업은 「소나기」의 내용을 그대로 극본으로 옮기는 데 그치지 않고, 작품 속 인물의 감정 변화와 장면의 분위기를 해석하여 감정 낭독극으로 표현하는 데 중점을 둔다. 학생들은 작품에서 인상 깊은 장면을 고르고, 인물의 마음을 감정 낱말과 근거가 되는 말과 행동으로 분석한다. 이후 챗봇을 활용하여 장면의 분위기를 표현할 수 있는 말투, 침묵, 효과음, 배경 소리, 장면 전환 방법을 제안받는다. 챗봇은 대본을 대신 써 주는 도구가 아니라, 학생들이 미처 생각하지 못한 감정 표현 방식과 소리 연출 아이디어를 제공하는 협업 도구로 활용한다.',
+        analysis:'6학년 학생들은 「소나기」의 줄거리는 이해할 수 있지만, 인물의 미묘한 감정 변화나 장면의 여운을 말과 행동으로 표현하는 데 어려움을 느낄 수 있다. 특히 원작의 분위기를 훼손하지 않으면서 극적 표현으로 바꾸는 과정에서는 단순히 대사를 늘리거나 설명을 많이 넣는 방식으로 흐르기 쉽다. 따라서 이 수업에서는 먼저 학생들이 직접 장면을 선택하고 감정선을 분석한 뒤, 챗봇을 활용해 표현 방식을 확장하도록 한다.'
+      },
+      assessment: [
+        { domain:'지식·이해', element:'작품 속 인상 깊은 장면을 고르고 이유를 설명할 수 있는가?',
+          adv:'장면의 의미와 인물의 감정을 인물의 말과 행동을 근거로 하여 깊이 있게 설명함.',
+          base:'장면을 고르고 이유를 설명했으나, 말과 행동에 대한 근거가 일부 부족했음.',
+          low:'장면은 골랐으나 이유 설명이 부족했음. 기억에 남은 까닭을 한 문장 더 써 보도록 함.',
+          method:'활동지, Padlet 기록' },
+        { domain:'과정·기능', element:'인물의 감정 변화를 파악하고 표현할 수 있는가?',
+          adv:'감정 변화가 장면의 흐름에 따라 자연스럽게 드러나도록 표현했음.',
+          base:'인물의 감정을 표현했으나, 감정이 바뀌는 순간이 더 분명하게 드러날 필요가 있음.',
+          low:'감정 표현이 단순했음. 인물의 처음 감정과 나중 감정을 비교해 보도록 함.',
+          method:'감정선 지도' },
+        { domain:'가치·태도', element:'챗봇 제안을 비판적으로 선택·수정할 수 있는가?',
+          adv:'챗봇 제안을 작품 분위기에 맞게 선택하고 수정한 이유를 명확히 설명했음.',
+          base:'챗봇 제안을 참고하여 대본을 보완했으나, 수정한 까닭에 대한 설명이 일부 부족했음.',
+          low:'챗봇이 제안한 표현을 그대로 사용한 부분이 많았음. 모둠의 해석과 맞는지 다시 살펴보도록 함.',
+          method:'챗봇 대화 기록, 수정 전후 비교' }
+      ],
+      cautions: [
+        '「소나기」 원문 전체나 긴 문장을 AI에 입력하는 것이 아니라 작품의 줄거리와 장면을 자신의 말로 요약하여 챗봇에 질문하도록 함.',
+        '챗봇이 제안한 내용을 그대로 사용하지 않고, 작품 속 인물의 성격과 장면 분위기에 어울리는지 모둠 토의를 통해 검토하도록 함.',
+        '"원작 분위기와 어울리는가?", "인물의 마음이 잘 드러나는가?", "설명이 너무 많지는 않은가?"를 기준으로 수정하도록 함.',
+        'Canva에서 이미지나 배경 요소를 사용할 때에는 저작권이 허용된 요소를 사용하도록 지도함.'
+      ],
+      flow: [
+        { range:'1차시', topic:'인상 깊은 장면과 감정선 찾기', inquiry:'구조화된 탐구',
+          acts:'▪ 인상 깊은 장면 떠올리기\n- 인물의 마음이 잘 드러나는 장면, 분위기가 인상 깊은 부분, 나의 경험과 관련된 부분을 기준으로 생각하기\n- 인상 깊은 이유 설명하기\n▪ 인물의 감정선 지도 만들기\n- 말과 행동, 장면을 근거로 감정 낱말 정하기\n- 장면 속 인물의 감정을 처음, 중간, 끝으로 나누어 감정선 지도 만들기\n▪ 다른 모둠과 공유하기\n- 다른 모둠의 해석과 비교하기\n- 낭독극으로 표현할 핵심 분위기 정하기',
+          tool:'패들렛', role:'작품 공유' },
+        { range:'2~3차시', topic:'감정 낭독극 대본 만들기', inquiry:'안내된 탐구',
+          acts:'▪ 낭독극과 일반 연극의 차이점 알기\n- 목소리, 해설, 침묵, 효과음 확인하기\n- 선택한 장면을 시작-중간-끝으로 나눠 역할 정하기\n▪ 낭독극 대본 초안 만들기\n- 장면 요약, 인물 감정, 넣고 싶은 대사, 필요한 효과음 정하기\n- 구글 문서 활용하여 공동 작업하기\n- 챗봇 활용하여 대본 보완하기\n▪ 낭독극 대본 완성하기\n- 모둠 토의를 통해 검토하고 필요한 표현만 선택·수정하여 완성하기',
+          tool:'구글 Docs, 챗봇', role:'공동 작업, 검토 질문' },
+        { range:'4~6차시', topic:'감정 낭독극 발표하기', inquiry:'개방형 탐구',
+          acts:'▪ 낭독극 준비하기\n- Canva 활용하여 장면 분위기 카드 만들기\n- 소리·장면 큐시트 만들기: 빗소리, 발소리, 침묵, 장면 전환, 해설자의 말투 등을 표시하기\n▪ 낭독극 연습하기\n- 역할에 맞게 연습하기\n- 감정이 잘 드러나는지 점검하기\n▪ 낭독극 발표하기\n- 다른 모둠의 발표를 듣고 감정과 분위기가 잘 드러나는지 피드백하기\n- AI 활용, 협력 과정, 작품을 새롭게 이해한 점을 중심으로 자기 성찰문 작성하기',
+          tool:'Canva', role:'낭독극에 필요한 이미지 생성' }
+      ]
+    }
+  }
+};
+
+/* ═══════════════════ 유틸 ═══════════════════ */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const escAttr = esc;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'),2600); }
+function debounce(fn,ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a),ms); }; }
+function download(filename, text, mime){
+  const blob = new Blob([text],{type:mime||'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },400);
+}
+function sanitizeName(s){ return String(s||'').replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,'_').slice(0,40) || '설계안'; }
+function deepCopy(o){ return JSON.parse(JSON.stringify(o)); }
+
+/* ═══════════════════ 문서 모델 ═══════════════════ */
+function blankDoc(type){
+  const base = {
+    docType:type,
+    meta:{ subject:'', gradeSemester:'', unit:'', period:'', target:'', teacher:'' },
+    overview:{ topic:'', standards:'', question:'', tools:'', intent:'', analysis:'' },
+    assessment:[], cautions:[], flow:[]
+  };
+  if(type==='lesson'){
+    base.assessment = DOMAINS.map(d=>({domain:d, element:'', adv:'', base:'', low:'', method:''}));
+    base.flow = [
+      {stage:'관심 갖기', min:10, grouping:['전체'], title:'', acts:'', tool:'', role:''},
+      {stage:'계획하기', min:20, grouping:['모둠'], title:'', acts:'', tool:'', role:''},
+      {stage:'탐색하기', min:40, grouping:['개별','모둠'], title:'', acts:'', tool:'', role:''},
+      {stage:'정리하기', min:10, grouping:['전체'], title:'', acts:'', tool:'', role:''}
+    ];
+  }else{
+    base.assessment = [1,2,3].map(()=>({domain:'', element:'', adv:'', base:'', low:'', method:''}));
+    base.flow = [
+      {range:'1차시', topic:'', inquiry:'구조화된 탐구', acts:'', tool:'', role:''},
+      {range:'2~3차시', topic:'', inquiry:'안내된 탐구', acts:'', tool:'', role:''},
+      {range:'4차시', topic:'', inquiry:'개방형 탐구', acts:'', tool:'', role:''}
+    ];
+  }
+  return base;
+}
+
+function normalizeDoc(raw){
+  if(!raw || typeof raw!=='object') throw new Error('형식이 올바르지 않습니다.');
+  const type = raw.docType==='unit' ? 'unit' : 'lesson';
+  const d = blankDoc(type);
+  const S = v => v==null ? '' : (Array.isArray(v) ? v.map(x=>String(x).trim()).filter(Boolean).join('\n') : String(v));
+  if(raw.meta) for(const k of Object.keys(d.meta)) d.meta[k]=S(raw.meta[k]);
+  if(raw.overview){
+    const o=raw.overview;
+    d.overview.topic=S(o.topic ?? o.keyIdea ?? o.subjectTopic);
+    d.overview.standards=S(o.standards);
+    d.overview.question=S(o.question ?? o.inquiryQuestion);
+    d.overview.tools=S(o.tools);
+    d.overview.intent=S(o.intent);
+    d.overview.analysis=S(o.analysis ?? o.learnerTaskAnalysis);
+  }
+  if(Array.isArray(raw.assessment) && raw.assessment.length){
+    d.assessment = raw.assessment.map(r=>({
+      domain:S(r.domain), element:S(r.element),
+      adv:S(r.adv ?? (r.feedback&&r.feedback.advanced) ?? r.advanced),
+      base:S(r.base ?? (r.feedback&&r.feedback.basic) ?? r.basic),
+      low:S(r.low ?? (r.feedback&&r.feedback.foundational) ?? r.foundational),
+      method:S(r.method)
+    }));
+  }
+  if(Array.isArray(raw.cautions)) d.cautions = raw.cautions.map(c=>S(c)).filter(Boolean);
+  if(Array.isArray(raw.flow) && raw.flow.length){
+    d.flow = raw.flow.map(f=>{
+      if(type==='lesson'){
+        let g = f.grouping ?? [];
+        if(typeof g==='string') g = g.split(/[·,\/\s]+/);
+        g = (Array.isArray(g)?g:[]).map(x=>String(x).trim()).filter(x=>GROUPINGS.includes(x));
+        return { stage:S(f.stage), min:parseInt(f.min ?? f.minutes,10)||0, grouping:g,
+                 title:S(f.title), acts:S(f.acts ?? joinActs(f)), tool:S(f.tool), role:S(f.role ?? f.toolRole) };
+      }
+      return { range:S(f.range ?? f.period), topic:S(f.topic), inquiry:INQUIRIES.includes(S(f.inquiry ?? f.inquiryType))?S(f.inquiry ?? f.inquiryType):'',
+               acts:S(f.acts ?? joinActs(f)), tool:S(f.tool), role:S(f.role ?? f.toolRole) };
+    });
+  }
+  return d;
+}
+function joinActs(f){
+  const t=[], sub=[];
+  if(Array.isArray(f.teacherActs)) f.teacherActs.forEach(a=>t.push('▪ '+a));
+  if(Array.isArray(f.studentActs)) f.studentActs.forEach(a=>sub.push('- '+a));
+  return t.concat(sub).join('\n');
+}
+
+/* ═══════════════════ 상태 · 저장 ═══════════════════ */
+let doc = null;
+let step = 1;
+
+function saveLocal(){
+  if(!doc) return;
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify({doc, step, savedAt:new Date().toISOString()}));
+    $('#autosave-label').textContent = '자동 저장됨 ✓';
+  }catch(e){ /* 저장 공간 부족 등은 무시 */ }
+}
+const saveLocalDebounced = debounce(saveLocal, 400);
+function loadLocal(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){ return null; }
+}
+
+/* ═══════════════════ 라우팅 ═══════════════════ */
+function showHome(){
+  saveLocal();
+  $('#view-home').style.display='block';
+  $('#view-wizard').style.display='none';
+  renderDraftSlot();
+}
+function showWizard(){
+  $('#view-home').style.display='none';
+  $('#view-wizard').style.display='block';
+  $('#doc-type-chip').textContent = doc.docType==='unit' ? '🗂️ 단원 설계안' : '📝 차시 설계안';
+  renderStepNav(); renderStep(); updatePreview();
+}
+function openDoc(newDoc, startStep){
+  doc = newDoc; step = startStep||1;
+  saveLocal(); showWizard();
+}
+
+/* ═══════════════════ 홈 렌더 ═══════════════════ */
+function renderDraftSlot(){
+  const slot = $('#draft-slot');
+  const saved = loadLocal();
+  if(saved && saved.doc){
+    const m = saved.doc.meta||{};
+    const name = [m.subject && m.subject+'과', saved.doc.docType==='unit'?'단원':'차시', m.unit].filter(Boolean).join(' · ') || '제목 없음';
+    const when = saved.savedAt ? new Date(saved.savedAt).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+    slot.innerHTML = `
+      <div class="draft-card">
+        <span style="font-size:26px;">✍️</span>
+        <div class="info">
+          <h3>작성 중인 설계안이 있어요</h3>
+          <p>${esc(name)}${when?' · '+esc(when)+' 저장':''}</p>
+        </div>
+        <button class="btn primary" data-action="continue-draft">이어서 작성 →</button>
+        <button class="btn ghost" data-action="delete-draft">삭제</button>
+      </div>`;
+  }else slot.innerHTML='';
+}
+function renderExampleGrid(){
+  $('#example-grid').innerHTML = Object.entries(EXAMPLES).map(([k,ex])=>`
+    <button class="ex-card" data-action="load-example" data-key="${k}">
+      <span class="t">${esc(ex.label)}</span>
+      <h4>${esc(ex.title)}</h4>
+      <p>${esc(ex.desc)}</p>
+    </button>`).join('');
+}
+
+/* ═══════════════════ 위저드 렌더 ═══════════════════ */
+const STEP_NAMES = ['기본 정보·개요','과정 중심 평가','유의사항','수업 흐름','미리보기·출력'];
+function renderStepNav(){
+  $('#stepnav').innerHTML = STEP_NAMES.map((n,i)=>{
+    const s=i+1;
+    return `<button data-action="goto-step" data-step="${s}" class="${s===step?'on':(s<step?'done':'')}"><span class="n">${s<step?'✓':s}</span>${n}</button>`;
+  }).join('');
+  $('#view-wizard').dataset.step = step;
+  const m = doc.meta;
+  $('#doc-name').textContent = [m.subject&&m.subject+'과', m.unit].filter(Boolean).join(' · ') || '새 설계안';
+}
+
+function exTip(text){
+  return `<details class="ex-tip"><summary>예시 보기</summary><div class="body">${esc(text)}</div></details>`;
+}
+function field(label, inner, hint, tip){
+  return `<div class="field"><label>${label}</label>${inner}${hint?`<div class="hint">${hint}</div>`:''}${tip?exTip(tip):''}</div>`;
+}
+function ta(path, val, ph, rows){
+  return `<textarea data-bind="${path}" rows="${rows||3}" placeholder="${escAttr(ph||'')}">${esc(val)}</textarea>`;
+}
+function inp(path, val, ph, extra){
+  return `<input data-bind="${path}" value="${escAttr(val)}" placeholder="${escAttr(ph||'')}" ${extra||''}>`;
+}
+
+function renderStep(){
+  renderStepNav();
+  const el = $('#step-content');
+  if(step===1) el.innerHTML = stepBasic();
+  else if(step===2) el.innerHTML = stepAssess();
+  else if(step===3) el.innerHTML = stepCautions();
+  else if(step===4) el.innerHTML = stepFlow();
+  else el.innerHTML = stepExport();
+  el.scrollTop=0; window.scrollTo({top:0});
+  if(step===5) fitStep5Preview();
+}
+
+/* ── 1단계: 기본 정보·개요 ── */
+function stepBasic(){
+  const u = doc.docType==='unit';
+  const o = doc.overview, m = doc.meta;
+  const ex = u ? EXAMPLES.unit_social.doc : EXAMPLES.lesson_social.doc;
+  return `
+  <div class="step-card">
+    <h3>1. 기본 정보</h3>
+    <p class="desc">설계안 상단 표에 들어가는 기본 정보입니다.</p>
+    <div class="grid3">
+      ${field('교과', `<select data-bind="meta.subject">
+        <option value="">선택하세요</option>
+        ${SUBJECTS.map(s=>`<option ${m.subject===s?'selected':''}>${s}</option>`).join('')}
+      </select>`)}
+      ${field('학년-학기', inp('meta.gradeSemester', m.gradeSemester, '예: 4학년 1학기'))}
+      ${field('단원', inp('meta.unit', m.unit, u?'예: 2. 민주주의와 시민 참여':'예: 2. 우리 지역의 국가유산'))}
+      ${field('차시', inp('meta.period', m.period, u?'예: 1~6차시':'예: 9~10차시'))}
+      ${field('대상', inp('meta.target', m.target, '예: 초등학교 4학년'))}
+      ${field('지도교사', inp('meta.teacher', m.teacher, '예: ○○○'))}
+    </div>
+  </div>
+  <div class="step-card">
+    <h3>2. 개요</h3>
+    <p class="desc">양식 왼쪽(${u?'핵심 아이디어·탐구 질문·재구성 의도':'수업 주제·탐구 질문·수업 의도'})과 오른쪽(성취기준·도구·학생 분석)을 채웁니다.</p>
+    <div class="grid2">
+      <div>
+        ${field(u?'핵심 아이디어':'수업 주제',
+          ta('overview.topic', o.topic, u?'단원을 관통하는 핵심 아이디어(교육과정 문서 참고)':'이번 차시에서 다룰 수업 주제', 2),
+          '', ex.overview.topic)}
+        ${field('탐구 질문',
+          ta('overview.question', o.question, '학생의 탐구를 이끄는 질문 (예: ~은 어떻게 ~할까?)', 2),
+          '', ex.overview.question)}
+        ${field(u?'단원 재구성 의도':'수업 의도',
+          ta('overview.intent', o.intent, u?'단원을 왜, 어떻게 재구성했는지 서술':'이 수업으로 학생이 무엇을 경험·이해하게 할지 서술', 5),
+          '', ex.overview.intent)}
+      </div>
+      <div>
+        ${field('성취기준 <button type="button" class="btn sm" data-action="open-std" data-mode="standards" style="margin-left:8px;">📚 찾아보기</button>',
+          ta('overview.standards', o.standards, '[4사06-01] 지역의 박물관, 기념관, 유적지 등을…', 3),
+          '📚 찾아보기에서 학년군·교과별 성취기준을 골라 넣을 수 있어요. 여러 개면 줄바꿈으로 구분.', ex.overview.standards)}
+        ${field('AI·디지털 도구',
+          ta('overview.tools', o.tools, '한 줄에 하나씩 입력\n예: 패들렛', 3),
+          '아래 도구 예시를 참고하세요.')}
+        <details class="ex-tip"><summary>자주 쓰는 도구와 역할 예시</summary><div class="body">${TOOL_LIBRARY.map(t=>`· ${esc(t[0])} — ${esc(t[1])}`).join('\n')}</div></details>
+        <div style="height:10px"></div>
+        ${field('학생 및 과제 분석',
+          ta('overview.analysis', o.analysis, '학생 실태와 과제 특성을 2~3가지로 분석 (한 줄에 하나씩)', 4),
+          '', ex.overview.analysis)}
+      </div>
+    </div>
+  </div>
+  ${wizFooter()}`;
+}
+
+/* ── 2단계: 과정 중심 평가 ── */
+function stepAssess(){
+  const u = doc.docType==='unit';
+  const rows = doc.assessment.map((r,i)=>`
+    <div class="row-card">
+      <div class="row-head">
+        <span class="row-title">평가 ${i+1}</span>
+        ${u?'':`<select data-bind="assessment.${i}.domain" style="width:130px;">
+          <option value="">영역 선택</option>
+          ${DOMAINS.map(d=>`<option ${r.domain===d?'selected':''}>${d}</option>`).join('')}
+        </select>`}
+        <div class="row-tools">
+          <button class="btn sm" data-action="open-std" data-mode="levels" data-idx="${i}" title="성취기준을 고르면 성취수준 A/B/C가 심화/기본/기초 피드백으로 들어가요">📚 성취수준 불러오기</button>
+          <button class="btn sm" data-action="scaffold-feedback" data-idx="${i}" title="비어 있는 피드백 칸에 3수준 문형을 넣어줘요">✏️ 3수준 문형</button>
+          <button class="btn sm" data-action="move-assess" data-idx="${i}" data-dir="-1">↑</button>
+          <button class="btn sm" data-action="move-assess" data-idx="${i}" data-dir="1">↓</button>
+          <button class="btn sm" data-action="del-assess" data-idx="${i}">🗑</button>
+        </div>
+      </div>
+      ${field('평가요소', ta(`assessment.${i}.element`, r.element, u?'예: 생활 속 문제를 법률안 주제로 선정하고 필요성을 설명할 수 있는가?':'예: 우리 지역의 역사적 특징을 설명할 수 있다.', 2))}
+      <div class="grid3">
+        ${field('피드백 — 심화', ta(`assessment.${i}.adv`, r.adv, '…을 구체적으로 설명할 수 있다.', 3))}
+        ${field('피드백 — 기본', ta(`assessment.${i}.base`, r.base, '…을 설명할 수 있다.', 3))}
+        ${field('피드백 — 기초', ta(`assessment.${i}.low`, r.low, '도움을 받아 …할 수 있다.', 3))}
+      </div>
+      ${field('평가도구(방법)', inp(`assessment.${i}.method`, r.method, '아래에서 고르거나 직접 입력'),
+        '')}<div class="mchips" style="margin-top:-8px; margin-bottom:4px;">${METHOD_PRESETS.map(mp=>`<button type="button" class="mchip" data-action="add-method" data-idx="${i}" data-m="${mp}">＋ ${mp}</button>`).join('')}</div>
+    </div>`).join('');
+  return `
+  <div class="step-card">
+    <h3>과정 중심 평가</h3>
+    <p class="desc">${u?'단원 전체의 평가요소와 3수준 피드백을 작성합니다.':'영역(지식·이해/과정·기능/가치·태도)별 평가요소와 3수준 피드백을 작성합니다.'} <b>📚 성취수준 불러오기</b>를 누르면 선택한 성취기준의 성취수준 A/B/C가 심화/기본/기초 피드백으로 자동 입력돼요.</p>
+    <div class="tip-box"><b>피드백 3수준 작성 요령</b> — 수행 수준이 드러나는 진술문으로 써요.<br>
+    심화: "다양한 자료를 바탕으로 ~을 <b>구체적으로</b> 설명할 수 있다" · 기본: "~을 설명할 수 있다" · 기초: "<b>도움을 받아</b> ~을 부분적으로 할 수 있다"</div>
+    ${rows}
+    <button class="btn" data-action="add-assess">＋ 평가 행 추가</button>
+  </div>
+  ${wizFooter()}`;
+}
+
+/* ── 3단계: 유의사항 ── */
+function stepCautions(){
+  const items = doc.cautions.map((c,i)=>`
+    <div class="caution-item">
+      <span class="mark">✔</span>
+      <input data-bind="cautions.${i}" value="${escAttr(c)}" placeholder="유의사항 입력">
+      <button class="btn sm" data-action="move-caution" data-idx="${i}" data-dir="-1">↑</button>
+      <button class="btn sm" data-action="move-caution" data-idx="${i}" data-dir="1">↓</button>
+      <button class="btn sm" data-action="del-caution" data-idx="${i}">🗑</button>
+    </div>`).join('');
+  return `
+  <div class="step-card">
+    <h3>AI·디지털 도구 활용 유의사항</h3>
+    <p class="desc">신뢰성 검증 · 저작권 · 개인정보 · 디지털 시민성 관점에서 4개 내외로 작성합니다. 자주 쓰는 문구를 눌러 추가한 뒤, 우리 수업에 맞게 다듬어 보세요.</p>
+    <label>자주 쓰는 문구 (클릭하면 추가)</label>
+    <div class="preset-wrap">
+      ${CAUTION_PRESETS.map((p,i)=>`<button class="preset-btn" data-action="preset-caution" data-idx="${i}">＋ ${esc(p)}</button>`).join('')}
+    </div>
+    <div style="height:14px"></div>
+    <label>선택한 유의사항 <span class="opt">(${doc.cautions.length}개)</span></label>
+    ${items || '<p class="hint" style="margin:8px 0;">아직 추가된 유의사항이 없어요. 위 문구를 클릭하거나 직접 추가하세요.</p>'}
+    <button class="btn" data-action="add-caution">＋ 직접 입력 추가</button>
+  </div>
+  ${wizFooter()}`;
+}
+
+/* ── 4단계: 수업 흐름 ── */
+function stepFlow(){
+  const u = doc.docType==='unit';
+  let cards;
+  if(u){
+    cards = doc.flow.map((f,i)=>`
+      <div class="row-card">
+        <div class="row-head">
+          <span class="row-title">차시 카드 ${i+1}</span>
+          <div class="row-tools">
+            <button class="btn sm" data-action="move-flow" data-idx="${i}" data-dir="-1">↑</button>
+            <button class="btn sm" data-action="move-flow" data-idx="${i}" data-dir="1">↓</button>
+            <button class="btn sm" data-action="del-flow" data-idx="${i}">🗑</button>
+          </div>
+        </div>
+        <div class="grid3">
+          ${field('차시 범위', inp(`flow.${i}.range`, f.range, '예: 2~3차시'))}
+          ${field('차시 주제', inp(`flow.${i}.topic`, f.topic, '예: 법률안 초안 만들기'))}
+          ${field('탐구 유형', `<select data-bind="flow.${i}.inquiry">
+            <option value="">선택 안 함</option>
+            ${INQUIRIES.map(q=>`<option ${f.inquiry===q?'selected':''}>${q}</option>`).join('')}
+          </select>`, '뒤로 갈수록 학생 주도성이 커지도록 설계해 보세요.')}
+        </div>
+        ${field('활동 <span class="opt">— ▪ 활동명 / - 세부 활동으로 줄을 구분해요</span>',
+          ta(`flow.${i}.acts`, f.acts, '▪ 문제 발견하기\n- 생활 주변에서 해결하고 싶은 문제 떠올리기\n- 패들렛에 올리고 비슷한 주제로 묶기', 5))}
+        <div class="grid2">
+          ${field('도구', inp(`flow.${i}.tool`, f.tool, '예: 패들렛, 디지털 활동지'))}
+          ${field('역할', inp(`flow.${i}.role`, f.role, '예: 생활 문제 공유 및 주제 선정 지원'))}
+        </div>
+      </div>`).join('');
+  }else{
+    cards = doc.flow.map((f,i)=>`
+      <div class="row-card">
+        <div class="row-head">
+          <span class="row-title">단계 ${i+1}</span>
+          <div class="row-tools">
+            <button class="btn sm" data-action="move-flow" data-idx="${i}" data-dir="-1">↑</button>
+            <button class="btn sm" data-action="move-flow" data-idx="${i}" data-dir="1">↓</button>
+            <button class="btn sm" data-action="del-flow" data-idx="${i}">🗑</button>
+          </div>
+        </div>
+        <div class="grid3">
+          ${field('단계명', inp(`flow.${i}.stage`, f.stage, '예: 관심 갖기'))}
+          ${field('시간(분)', `<input type="number" min="0" step="5" data-bind="flow.${i}.min" value="${f.min||''}" placeholder="10">`)}
+          ${field('학습 형태', `<div class="grouping-set">${GROUPINGS.map(g=>`
+            <label class="gcheck"><input type="checkbox" data-grouping="${i}" value="${g}" ${f.grouping.includes(g)?'checked':''}>${g}</label>`).join('')}</div>`)}
+        </div>
+        ${field('활동 제목', inp(`flow.${i}.title`, f.title, '예: 우리 지역의 옛 모습 살펴보기'))}
+        ${field('교사·학생 활동 <span class="opt">— ▪ 교사 활동 / - 학생 활동으로 줄을 구분해요</span>',
+          ta(`flow.${i}.acts`, f.acts, '▪ 옛날 우리 지역 사진 제시\n- 사진 관찰하기\n▪ 현재 모습과 비교하기\n- 달라진 점 이야기하기', 5))}
+        <div class="grid2">
+          ${field('도구', inp(`flow.${i}.tool`, f.tool, '예: 패들렛'))}
+          ${field('역할', inp(`flow.${i}.role`, f.role, '예: 조사 계획 공유'))}
+        </div>
+      </div>`).join('');
+  }
+  return `
+  <div class="step-card">
+    <h3>${u?'단원':'차시'} 교수·학습 설계</h3>
+    <p class="desc">${u?'차시 묶음별 카드로 단원의 탐구 흐름을 설계합니다. 시간이 흐를수록 학생 주도성이 커지도록 배치해 보세요.':'수업 단계별 활동·시간·학습 형태를 설계합니다.'}</p>
+    ${u?'':`<div style="margin-bottom:14px;"><span class="time-sum" id="time-sum"></span> <span class="hint" style="display:inline;">· 1차시 40분, 2차시(블록) 80분 기준</span></div>`}
+    ${cards}
+    <button class="btn" data-action="add-flow">＋ ${u?'차시 카드':'단계'} 추가</button>
+  </div>
+  ${wizFooter()}`;
+}
+
+/* ── 5단계: 미리보기·출력 ── */
+function stepExport(){
+  return `
+  <div class="step-card">
+    <h3>미리보기 · 출력</h3>
+    <p class="desc">완성된 양식을 확인하고 제출용 파일로 내려받으세요.</p>
+    <div class="export-bar">
+      <button class="btn primary" data-action="print-doc">🖨️ PDF로 저장 (인쇄)</button>
+      <button class="btn accent" data-action="download-doc">📄 DOCX(워드·한글용) 다운로드</button>
+      <button class="btn" data-action="download-json">💾 JSON 저장 (재편집용)</button>
+    </div>
+    <p class="hint">원본 1쪽 양식(A4 가로) 그대로 출력됩니다. 🖨️ 인쇄 창에서 <b>대상: PDF로 저장</b>, 용지 <b>A4</b>, 여백 <b>없음(기본)</b>을 확인하세요. 📄 DOCX 파일은 MS워드·한글(HWP)에서 열어 마무리 편집 후 저장할 수 있어요.</p>
+    <div style="height:8px"></div>
+    <label>작성 점검</label>
+    <ul class="check-list" id="check-list"></ul>
+  </div>
+  <div id="step5-pages"><div id="step5-scale" class="pages-scale"></div></div>
+  ${wizFooter(true)}`;
+}
+
+function wizFooter(last){
+  return `<div class="wiz-footer">
+    <button class="btn" data-action="prev-step" ${step===1?'disabled':''}>← 이전</button>
+    ${last?'<span></span>':`<button class="btn primary" data-action="next-step">다음 →</button>`}
+  </div>`;
+}
+
+/* ═══════════════════ 설계안 문서 렌더 ═══════════════════ */
+function actsHTML(text){
+  const lines = String(text||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!lines.length) return '<span class="empty-dash">－</span>';
+  return lines.map(l=>{
+    if(/^[-–]/.test(l)) return `<div class="act-li sub">${esc(l.replace(/^[-–]\s*/,''))}</div>`;
+    return `<div class="act-li main">${esc(l.replace(/^[▪■•*]\s*/,''))}</div>`;
+  }).join('');
+}
+function linesHTML(text, bullet){
+  const lines = String(text||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!lines.length) return '<span class="empty-dash">－</span>';
+  if(lines.length===1 && !bullet) return esc(lines[0]);
+  return lines.map(l=>esc((bullet||'')+l.replace(/^[·•-]\s*/,''))).join('<br>');
+}
+function v(s){ return s ? esc(s) : '<span class="empty-dash">－</span>'; }
+
+function docTitleText(){
+  const u = doc.docType==='unit';
+  const s = doc.meta.subject;
+  const sub = s ? (s==='창의적 체험활동' ? s+' ' : s+'과') : '(        )과';
+  return `${sub} AI·디지털 도구 활용 ${u?'단원':'차시'} 교수·학습 설계안`.replace('  ',' ');
+}
+
+const ICONS = {"open": "data:image/png;base64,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", "guided": "data:image/png;base64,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", "struct": "data:image/png;base64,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", "whole": "data:image/png;base64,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", "group": "data:image/png;base64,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", "indiv": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFQAAABgCAYAAACDgFV6AAAGpUlEQVR42u2dz48URRTHP90zAi74A9QYxUWNLCyiBzQa0aMRoyckqDHxDwASlJDIQdFw86QmxH9A14sa7hpj1KhhXSFeNP7CECJIoiIsrOzCbE976Ffuo9IzszPTM101U5VUdnZmp+v1t9+veu/V24jyRixzXr13N/AQ8AiwHhgFVgEj8vlF4B/gd+An4GtgEvhRXaMK1GUOxYiAivr9VuBF4AtgBkjbnBfku3uANeq6FVlroEesXq8F3gbOWAAlwrWJcJkNYN36G/3ZtFxzbYM1B2oYrlwKvAacVUA0A7DV1ACb984BrwLLrLUHDsxNovPMjdc6BLEZuDX1+7ey5kCBWpWfz4i+6wWQzYCdAZ61aPEezF2WeKd9mnqtXb6DagjfqYxNvY9g2jrWa1CNvtquOKUMMDWohlu3+6ZTjZtyL/CvcrLTkqeRkAvAuC8uVSRELgWOlqAzF6tTp4TG2HXn34jRfmXNU8emoWmf66JvnvYdIlaJI6LeyEhNy1Y1KlL044LFPQVeAlbI68hRtVQHrpX9v5N0RirQMe2QIWrGpXXZ/t5i3YMTHGr00HPy5OuOK3vDpdcLzc7p0kjmpOXzuTyNb3y4SA4tksvHgDkPgLTnnAr3xS6IvHmym8W3Szza0SVC8+aiuLRIQB+Un6lHgKYW7U4AanI361zTRW0wwzrrXkoD1FjLStHuRwnuXqUI76Qot2kZWXbSV0BXqnSJM37o1fg7RoryQwc2I+hCWrdb92PWYxwuWgUXpQM6R1bR4avbdBa45AKgqVwjAU57DOgpuYe4W/rjAh/Kzx4D+otLW09D1JTHbtNUUcxQJKCTood8qtCoCM2TrkmXCd8dHvbwXZGOfQp86KHIf+BqgNnHFMg5V1MgqTzhP4AJFTRxdZggyIS4exUXvROTRr4dP9LI54XWyOUtuNFDr+B+ocPLPtQ4hVKcHgZc7sHNYrHzeFQs5kM54zZfS8RNUesOxSFJSZxp1t05KFXMO0JJePGgPi2OdL8PLUzL2gMBpg3qRtk79+tYzTdiHAcKTNtQLSErdv27xwe/9otrNJAHv/K2uncCbwB/5ui9mgI5Ua5XosCr5ejjs8BB4K5hSkTah2dvBnYDX5Il+trl0Fn57h7gtrIPz0YO7P11cdk64AGyI95rBaCVLOT8Z4ULTwK/SmD4CAspDB1KrJcZdnOBY5OciE9F9KAxKPNkEfakjWsMHaB5XBu1aCIQqwxl6lKo0PXAQNQij+UNwb2+durA/aW99A2L7CFSWQTB1R4DG6vyxFZ/E6kjQaVzaKwqR9Kcz5YJeHqdWeCy9X3t0HeTdY0t3bvEqgo0fu5cDtiRegj1fgPayOW5T1yeMWA1cIPcUFWB9RfwHvA+C9Umeb5j2gDkSE1UREmP9WRNB54HblLfm5cHeoas/Ma4Xkfldd9dL9spXwPsBb4iq2Br1yH/WJz6jcJNnY6r5Bq75ZrtbhAuyuZgb7eddaI29W2iovEvkLW9uI4ryxpTi4OiHGOQWg8mJevD9L1wy2/CQWfIEn6XVAOYa4TzV8sW836hZ9xaK7HosI1RqmjVtEyL9BwEfsi590KN1yrgLYsDOg1smCh6s/joJbKeIdMyZ+S9ZvHP+Q5psQMss8CbqtS9UmTSDeAJ4FiPQm/1FkGPRuDVuoxULSYEeAx40rIdXVlOgAM9jGG2qu5oNPuxvgb2QA4ubYNZJauuKDMn5EK21Nz3u8oNjNoV8ypwqM9c6XItlOHWQ4LNosRfWzzDmZeHGEh7GiwmFutWVSydGcBsDOqBVtbffLDFkeIEl8XfeCFbGoFq9OZK4IRSxgHA5mU9J8i6QvyvTysK4TrwOvC4PIGBzRQW5J8n6ozoR7rG1Dju4xKFSYKot7UZmZNgDECsTf8+2SvXh6HVboGNYJaqplqRAW6UrDH0iIdnjcocqTorOg6cjFWz1OWBOzvm0uVI/ZQR+ac8O1LoIqduMwiPAd8Jymng0I7AjCS0uCkma8IfxL17sV8BPByz0LMoiHz3xmlzDGwIlr2w7PGGmIWKtQBo94COxmQJrzCKGTdGYd9e6JiPgjHCyTZDYQRAA6AB0ABoGAHQAOgQAFoLMBQ2ajF+NgHE0WjT6ZjsJFo6TP9YlN60LUqBIzFZRVlHJXphYFcrvgNZYORzh9sCuT4NZp9pI7+BrFtMALUzMM+T/V/nK1ynRxWoSaggaVkxkigwH7Pd0Ir6x3yfBNAWPT8VzHIr8PQbW8laVx4n1IjataHHBZutedj9B55LACxC/H/SAAAAAElFTkSuQmCC", "warn": "data:image/png;base64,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"};
+
+/* 1쪽 양식 배치 상수 — 원본 PPT(338.7×250mm) 좌표를 A4 가로(297×209mm)로 비례 변환 */
+const MMPX = 96/25.4;
+const F = {
+  titleY:12.6, ovX:6.3, ovY:23.5, ovW:284.9, ovHU:35.0, ovHL:32.3,
+  secFlowX:3.1, secFlowY:59.2,
+  axX:18.2, axTop:70.8, axBot:152.7, axRight:291.7,
+  linesU:[78.6,103.9,128.1], linesL:[78.5,103.0,126.1],
+  alabX:2.2, alabY:69.5, blabX:1.6, blabW:15.5,
+  cardL:24.0, cardR:290.0,
+  secEvalX:4.3, secEvalY:156.9,
+  evX:6.2, evY:166.0, evWU:214.2, evWL:216.0, evHU:38.0, evHL:42.5,
+  cauLabX:229.5, cauLabY:156.3, cauX:227.3, cauY:164.0, cauW:63.3, cauH:42.0,
+  timeX:281.5, timeY:146.8
+};
+
+function overviewTableHTML(){
+  const u = doc.docType==='unit';
+  const m = doc.meta, o = doc.overview;
+  const row1 = `<table class="doc"><colgroup><col style="width:23mm"><col style="width:30mm"><col style="width:15mm"><col><col style="width:15mm"><col style="width:26mm"><col style="width:15mm"><col style="width:34mm"><col style="width:21mm"><col style="width:25mm"></colgroup>
+       <tr><td class="lbl">학년-학기</td><td>${v(m.gradeSemester)}</td><td class="lbl">단원</td><td>${v(m.unit)}</td><td class="lbl">차시</td><td>${v(m.period)}</td><td class="lbl">대상</td><td>${v(m.target)}</td><td class="lbl">지도교사</td><td>${v(m.teacher)}</td></tr></table>`;
+  const L = u ? ['핵심<br>아이디어','탐구 질문','단원 재구성<br>의도'] : ['수업 주제','탐구 질문','수업 의도'];
+  const rows2 = `<table class="doc"><colgroup><col style="width:23mm"><col><col style="width:25mm"><col></colgroup>
+    <tr><td class="lbl">${L[0]}</td><td>${v(o.topic)}</td><td class="lbl">성취기준</td><td>${linesHTML(o.standards)}</td></tr>
+    <tr><td class="lbl">${L[1]}</td><td>${v(o.question)}</td><td class="lbl">AI·디지털 도구</td><td>${linesHTML(o.tools,'· ')}</td></tr>
+    <tr><td class="lbl">${L[2]}</td><td>${v(o.intent)}</td><td class="lbl">학생 및 과제<br>분석</td><td>${linesHTML(o.analysis,'· ')}</td></tr></table>`;
+  return `<div class="ov-wrap">${row1}${rows2}</div>`;
+}
+
+function assessTableHTML(){
+  const u = doc.docType==='unit';
+  if(u){
+    const rows = doc.assessment.map(r=>`<tr><td>${v(r.element)}</td><td>${v(r.adv)}</td><td>${v(r.base)}</td><td>${v(r.low)}</td><td>${v(r.method)}</td></tr>`).join('');
+    return `<table class="doc">
+      <colgroup><col style="width:40mm"><col><col><col><col style="width:26mm"></colgroup>
+      <tr><th rowspan="2">평가요소</th><th colspan="3">피드백</th><th rowspan="2">평가도구(방법)</th></tr>
+      <tr><th>심화</th><th>기본</th><th>기초</th></tr>${rows}</table>`;
+  }
+  const rows = doc.assessment.map(r=>`<tr><td class="lbl">${v(r.domain).replace('·','<br>')}</td><td>${v(r.element)}</td><td>${v(r.adv)}</td><td>${v(r.base)}</td><td>${v(r.low)}</td><td>${v(r.method)}</td></tr>`).join('');
+  return `<table class="doc">
+    <colgroup><col style="width:11mm"><col style="width:34mm"><col><col><col><col style="width:24mm"></colgroup>
+    <tr><th rowspan="2">영역</th><th rowspan="2">평가요소</th><th colspan="3">피드백</th><th rowspan="2">평가도구(방법)</th></tr>
+    <tr><th>심화</th><th>기본</th><th>기초</th></tr>${rows}</table>`;
+}
+
+function cautionsHTML(){
+  if(!doc.cautions.length) return `<span class="empty-dash">유의사항을 입력하세요.</span>`;
+  return doc.cautions.map(c=>`<div class="c-line">${esc(c)}</div>`).join('');
+}
+
+/* 교수·학습 설계 흐름 레이어 (단원: 탐구유형 축 / 차시: 학습형태 축) */
+function groupingBand(g){
+  if(!g || !g.length) return 1;
+  const idx = g.map(x=>GROUPINGS.indexOf(x)).filter(i=>i>=0);
+  return idx.length ? idx.reduce((a,b)=>a+b,0)/idx.length : 1;
+}
+function flowLayerHTML(){
+  const u = doc.docType==='unit';
+  const lines = u ? F.linesU : F.linesL;
+  const lineY = b => {
+    const lo = Math.floor(b), hi = Math.ceil(b);
+    return lines[lo] + (lines[hi]-lines[lo]) * (b-lo);
+  };
+  const bandDefs = u
+    ? [['open','개방형<br>탐구'],['guided','안내된<br>탐구'],['struct','구조화된<br>탐구']]
+    : [['whole','전체'],['group','모둠'],['indiv','개별']];
+  const n = Math.max(doc.flow.length, 1);
+  const colW = (F.cardR - F.cardL) / n;
+  const cards = doc.flow.map((f,i)=>{
+    const b = u ? (f.inquiry==='개방형 탐구' ? 0 : (f.inquiry==='구조화된 탐구' ? 2 : 1))
+                : groupingBand(f.grouping);
+    const head = u ? v(f.range) : `${esc(f.stage||'단계')}(${parseInt(f.min,10)||0}분)`;
+    const topic = u ? v(f.topic) : v(f.title);
+    return `<div class="ucard uc${i%6}" data-fi="${i}" data-band="${b.toFixed(3)}"
+      style="top:${(lineY(b)-11).toFixed(1)}mm; left:${(F.cardL+i*colW).toFixed(1)}mm; width:${(colW-3.2).toFixed(1)}mm;">
+      <div class="uhead">${head}</div>
+      <div class="ubody"><div class="utopic">${topic}</div>${actsHTML(f.acts)}</div>
+      <div class="utool"><b>도구:</b> ${v(f.tool)}<br><b>역할:</b> ${v(f.role)}</div>
+    </div>`;
+  }).join('');
+  const bandLabels = bandDefs.map((d,b)=>`
+    <div class="fx-line" data-band="${b}" style="left:${F.axX+1}mm; right:${(297-F.axRight).toFixed(1)}mm; top:${lines[b]}mm;"></div>
+    <div class="fx-blab" data-band="${b}" style="left:${F.blabX}mm; width:${F.blabW}mm; top:${(lines[b]-1.2).toFixed(1)}mm;">
+      <img src="${ICONS[d[0]]}" alt="">${d[1]}
+    </div>`).join('');
+  return `<div class="flow-layer">
+    <div class="fx-yaxis" style="left:${F.axX}mm; top:${F.axTop}mm; height:${(F.axBot-F.axTop).toFixed(1)}mm;"></div>
+    <div class="fx-xaxis" style="left:${F.axX}mm; top:${F.axBot}mm; width:${(F.axRight-F.axX).toFixed(1)}mm;"></div>
+    <div class="fx-alab" style="left:${u?3.2:6.2}mm; top:${F.alabY}mm;">${u?'주도성':'학습<br>형태'}</div>
+    ${bandLabels}
+    ${u?'':`<div class="fx-time" style="left:${F.timeX}mm; top:${F.timeY}mm;">시간</div>`}
+    ${cards}
+    <svg class="flow-svg"></svg>
+  </div>`;
+}
+
+function renderPagesHTML(){
+  const u = doc.docType==='unit';
+  return `<div class="page">
+    <h1 class="doc-title" style="top:${F.titleY}mm;">${esc(docTitleText())}</h1>
+    <div class="abs fit-area ov-area" data-h="${u?F.ovHU:F.ovHL}" style="left:${F.ovX}mm; top:${F.ovY}mm; width:${F.ovW}mm; height:${u?F.ovHU:F.ovHL}mm;">${overviewTableHTML()}</div>
+    <div class="sec-label sec-flow" style="left:${F.secFlowX}mm; top:${F.secFlowY}mm;">${u?'단원':'차시'} 교수·학습 설계</div>
+    ${flowLayerHTML()}
+    <div class="sec-label" style="left:${F.secEvalX}mm; top:${F.secEvalY}mm;">과정 중심 평가</div>
+    <div class="abs fit-area" style="left:${F.evX}mm; top:${F.evY}mm; width:${u?F.evWU:F.evWL}mm; height:${u?F.evHU:F.evHL}mm;">${assessTableHTML()}</div>
+    <div class="cau-label" style="left:${F.cauLabX}mm; top:${F.cauLabY}mm;"><img src="${ICONS.warn}" alt="">AI·디지털 활용 유의사항</div>
+    <div class="abs fit-area cautions-box" style="left:${F.cauX}mm; top:${F.cauY}mm; width:${F.cauW}mm; height:${F.cauH}mm;">${cautionsHTML()}</div>
+  </div>`;
+}
+
+/* 고정 높이 영역: 내용이 넘치면 글자 축소, 개요는 필요 시 아래로 확장(흐름도 영역을 그만큼 압축) */
+function layoutDocExtras(root){
+  root.querySelectorAll('.page').forEach(page=>{
+    let overCnt = 0;
+    // ① 개요: 6.5pt까지 줄여보고, 그래도 넘치면 칸을 늘리고 흐름도를 압축
+    const ov = page.querySelector('.ov-area');
+    let delta = 0;
+    if(ov){
+      const baseH = parseFloat(ov.dataset.h);
+      ov.style.fontSize=''; ov.style.height = baseH + 'mm';
+      let fs = 8.5;
+      while(ov.scrollHeight > ov.clientHeight + 1 && fs > 6.5){
+        fs -= 0.25; ov.style.fontSize = fs + 'pt';
+      }
+      if(ov.scrollHeight > ov.clientHeight + 1){
+        const needMm = (ov.scrollHeight - ov.clientHeight) / MMPX + 0.8;
+        delta = Math.min(needMm, 30);           // 흐름도 최소 공간 확보
+        ov.style.height = (baseH + delta) + 'mm';
+        while(ov.scrollHeight > ov.clientHeight + 1 && fs > 4.5){
+          fs -= 0.25; ov.style.fontSize = fs + 'pt';
+        }
+        if(ov.scrollHeight > ov.clientHeight + 2) overCnt++;
+      }
+    }
+    // ② 나머지 고정 칸(평가·유의): 글자 축소로 맞춤
+    page.querySelectorAll('.fit-area:not(.ov-area)').forEach(el=>{
+      el.style.fontSize='';
+      const limit = el.clientHeight + 1;
+      let fs = 8.5;
+      while(el.scrollHeight > limit && fs > 4.5){
+        fs -= 0.25; el.style.fontSize = fs + 'pt';
+      }
+      if(el.scrollHeight > limit + 2) overCnt++;
+    });
+    // ③ 흐름도: 개요가 커진 만큼 아래로 밀고 밴드 간격을 비례 압축
+    const fl = page.querySelector('.flow-layer');
+    if(fl){
+      const sec = page.querySelector('.sec-flow');
+      if(sec) sec.style.top = (F.secFlowY + delta) + 'mm';
+      const axTop2 = F.axTop + delta;
+      const k = (F.axBot - axTop2) / (F.axBot - F.axTop);
+      const lines0 = doc.docType==='unit' ? F.linesU : F.linesL;
+      const adj = lines0.map(L => axTop2 + (L - F.axTop) * k);
+      const lineAt = b => {
+        const lo = Math.floor(b), hi = Math.ceil(b);
+        return adj[lo] + (adj[hi] - adj[lo]) * (b - lo);
+      };
+      const ya = fl.querySelector('.fx-yaxis');
+      if(ya){ ya.style.top = axTop2+'mm'; ya.style.height = (F.axBot - axTop2)+'mm'; }
+      const al = fl.querySelector('.fx-alab');
+      if(al) al.style.top = (axTop2 - 1.3) + 'mm';
+      fl.querySelectorAll('.fx-line').forEach(e=> e.style.top = adj[+e.dataset.band].toFixed(1)+'mm');
+      fl.querySelectorAll('.fx-blab').forEach(e=> e.style.top = (adj[+e.dataset.band]-1.2).toFixed(1)+'mm');
+      fl.querySelectorAll('.ucard').forEach(c=> c.style.top = (lineAt(+c.dataset.band)-11).toFixed(1)+'mm');
+      fl.style.fontSize='';
+      const limit = (F.axBot + 1) * MMPX;
+      const over = ()=> Array.from(fl.querySelectorAll('.ucard'))
+        .some(c => c.offsetTop + c.offsetHeight > limit);
+      let fs = 7.5;
+      while(over() && fs > 4.5){
+        fs -= 0.25; fl.style.fontSize = fs + 'pt';
+      }
+      if(over()) overCnt++;
+    }
+    page.dataset.overflow = overCnt;
+    decorateFlows(page);
+  });
+}
+
+/* 흐름 카드 연결선(꺾인 화살표) — 레이아웃 확정 후 SVG로 그림 */
+function decorateFlows(page){
+  const fl = page.querySelector('.flow-layer');
+  if(!fl) return;
+  const svg = fl.querySelector('.flow-svg');
+  const cards = Array.from(fl.querySelectorAll('.ucard'))
+    .sort((a,b)=>(+a.dataset.fi)-(+b.dataset.fi));
+  const W = fl.offsetWidth, H = fl.offsetHeight;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('width', W); svg.setAttribute('height', H);
+  if(cards.length < 2){ svg.innerHTML=''; return; }
+  const pt = c => {
+    const head = c.querySelector('.uhead');
+    const hy = c.offsetTop + (head ? head.offsetHeight + 8 : 12);
+    return { l:c.offsetLeft, r:c.offsetLeft + c.offsetWidth, y:hy };
+  };
+  let paths = '';
+  for(let i=0;i<cards.length-1;i++){
+    const a = pt(cards[i]), b = pt(cards[i+1]);
+    const midX = (a.r + b.l) / 2;
+    if(Math.abs(a.y - b.y) < 8) paths += `<path d="M${a.r},${a.y} L${b.l-4},${b.y}"/>`;
+    else paths += `<path d="M${a.r},${a.y} L${midX},${a.y} L${midX},${b.y} L${b.l-4},${b.y}"/>`;
+  }
+  svg.innerHTML = `<defs><marker id="uarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111827"/></marker></defs>
+    <g fill="none" stroke="#111827" stroke-width="3.4" stroke-linejoin="round" marker-end="url(#uarr)">${paths}</g>`;
+}
+
+/* 미리보기 갱신 */
+function updatePreview(){
+  if(!doc) return;
+  const html = renderPagesHTML();
+  const pr = $('#print-root');
+  pr.innerHTML = html;
+  layoutDocExtras(pr);
+  const side = $('#side-preview');
+  if(side){
+    side.className = 'pages-scale';
+    side.innerHTML = html;
+    layoutDocExtras(side);
+    const pane = side.parentElement;
+    const scale = Math.min(1, (pane.clientWidth - 32) / (297*MMPX));
+    side.style.transform = `scale(${scale})`;
+    $('#pv-pageinfo').textContent = '1쪽 양식 · A4 가로';
+  }
+  const s5 = $('#step5-scale');
+  if(s5 && step===5){
+    s5.className = 'pages-scale';
+    s5.innerHTML = html;
+    layoutDocExtras(s5);
+    fitStep5Preview();
+    renderChecklist();
+  }
+  const ts = $('#time-sum');
+  if(ts && doc.docType==='lesson'){
+    const total = doc.flow.reduce((s,f)=>s+(parseInt(f.min,10)||0),0);
+    ts.textContent = `현재 합계 ${total}분`;
+    ts.className = 'time-sum' + ((total===40||total===80)?'':' bad');
+  }
+}
+const updatePreviewDebounced = debounce(updatePreview, 180);
+
+function fitStep5Preview(){
+  const box = $('#step5-pages'), sc = $('#step5-scale');
+  if(!box||!sc) return;
+  const scale = Math.min(1, (box.clientWidth - 36) / (297*MMPX));
+  sc.style.transform = `scale(${scale})`;
+  box.style.height = (209*MMPX*scale + 54) + 'px';
+}
+window.addEventListener('resize', debounce(()=>{ updatePreview(); },200));
+
+function renderChecklist(){
+  const el = $('#check-list'); if(!el) return;
+  const u = doc.docType==='unit';
+  const checks = [
+    ['교과·학년·단원', !!(doc.meta.subject && doc.meta.gradeSemester && doc.meta.unit)],
+    [u?'핵심 아이디어':'수업 주제', !!doc.overview.topic],
+    ['성취기준', !!doc.overview.standards],
+    ['탐구 질문', !!doc.overview.question],
+    ['AI·디지털 도구', !!doc.overview.tools],
+    [u?'단원 재구성 의도':'수업 의도', !!doc.overview.intent],
+    ['학생 및 과제 분석', !!doc.overview.analysis],
+    ['과정 중심 평가 (요소 입력)', doc.assessment.some(r=>r.element)],
+    ['피드백 3수준', doc.assessment.some(r=>r.adv&&r.base&&r.low)],
+    ['유의사항 (1개 이상)', doc.cautions.length>0],
+    [u?'차시 카드 주제':'단계별 활동', doc.flow.some(f=>u?f.topic:f.title)],
+  ];
+  const pg = document.querySelector('#print-root .page');
+  const over = pg ? (+pg.dataset.overflow || 0) : 0;
+  checks.push([over===0 ? '1쪽 안에 모두 담김' : `⚠ 내용이 칸보다 길어요 (${over}곳) — 문구를 줄이면 글자가 커져요`, over===0]);
+  el.innerHTML = checks.map(([n,ok])=>`<li><span>${ok?'✅':'⬜'}</span><span style="${ok?'':'color:var(--warn);font-weight:600;'}">${n}</span></li>`).join('');
+}
+
+/* ═══════════════════ 데이터 바인딩 ═══════════════════ */
+function setPath(path, value){
+  const keys = path.split('.');
+  let obj = doc;
+  for(let i=0;i<keys.length-1;i++) obj = obj[isNaN(keys[i])?keys[i]:+keys[i]];
+  const last = keys[keys.length-1];
+  obj[isNaN(last)?last:+last] = value;
+}
+
+document.addEventListener('input', e=>{
+  if(e.target.id && e.target.id.startsWith('std-')){ renderStdList(); return; }
+  const bind = e.target.dataset.bind;
+  if(bind){
+    let val = e.target.value;
+    if(e.target.type==='number') val = parseInt(val,10)||0;
+    setPath(bind, val);
+    if(bind.startsWith('meta.')) renderStepNav();
+    saveLocalDebounced(); updatePreviewDebounced();
+    return;
+  }
+  if(e.target.dataset.grouping!=null){
+    const i = +e.target.dataset.grouping;
+    const checked = Array.from(document.querySelectorAll(`input[data-grouping="${i}"]:checked`)).map(c=>c.value);
+    doc.flow[i].grouping = GROUPINGS.filter(g=>checked.includes(g));
+    saveLocalDebounced(); updatePreviewDebounced();
+  }
+});
+
+/* ═══════════════════ 동작(클릭) ═══════════════════ */
+function moveItem(arr,i,dir){
+  const j=i+dir;
+  if(j<0||j>=arr.length) return;
+  [arr[i],arr[j]]=[arr[j],arr[i]];
+}
+
+document.addEventListener('click', e=>{
+  const btn = e.target.closest('[data-action]');
+  if(!btn) return;
+  const act = btn.dataset.action;
+  const idx = btn.dataset.idx!=null ? +btn.dataset.idx : null;
+  const dir = btn.dataset.dir!=null ? +btn.dataset.dir : null;
+
+  switch(act){
+    case 'new-doc': openDoc(blankDoc(btn.dataset.type)); break;
+    case 'load-example': openDoc(normalizeDoc(deepCopy(EXAMPLES[btn.dataset.key].doc))); toast('예시안을 불러왔어요. 내 수업에 맞게 수정해 보세요!'); break;
+    case 'continue-draft': { const s=loadLocal(); if(s&&s.doc){ try{ doc=normalizeDoc(s.doc); step=s.step||1; showWizard(); }catch(err){ toast('저장본을 불러오지 못했어요.'); } } break; }
+    case 'delete-draft': if(confirm('작성 중인 설계안을 삭제할까요?')){ localStorage.removeItem(LS_KEY); renderDraftSlot(); } break;
+    case 'go-home': showHome(); break;
+    case 'goto-step': step=+btn.dataset.step; renderStep(); updatePreview(); break;
+    case 'next-step': if(step<5){ step++; renderStep(); updatePreview(); } break;
+    case 'prev-step': if(step>1){ step--; renderStep(); updatePreview(); } break;
+
+    case 'add-assess': doc.assessment.push({domain:'',element:'',adv:'',base:'',low:'',method:''}); renderStep(); saveLocal(); updatePreview(); break;
+    case 'del-assess': if(doc.assessment.length<=1){ toast('최소 1개 행이 필요해요.'); break; } doc.assessment.splice(idx,1); renderStep(); saveLocal(); updatePreview(); break;
+    case 'move-assess': moveItem(doc.assessment,idx,dir); renderStep(); saveLocal(); updatePreview(); break;
+    case 'scaffold-feedback': {
+      const r = doc.assessment[idx];
+      let filled=false;
+      if(!r.adv){ r.adv=FEEDBACK_SCAFFOLD.adv; filled=true; }
+      if(!r.base){ r.base=FEEDBACK_SCAFFOLD.base; filled=true; }
+      if(!r.low){ r.low=FEEDBACK_SCAFFOLD.low; filled=true; }
+      renderStep(); saveLocal(); updatePreview();
+      toast(filled ? '3수준 문형을 넣었어요. ○○ 부분을 평가요소에 맞게 바꿔주세요!' : '이미 모든 칸이 채워져 있어요.');
+      break;
+    }
+    case 'preset-caution': {
+      const p = CAUTION_PRESETS[idx];
+      if(doc.cautions.includes(p)){ toast('이미 추가된 문구예요.'); break; }
+      doc.cautions.push(p); renderStep(); saveLocal(); updatePreview(); break;
+    }
+    case 'add-caution': doc.cautions.push(''); renderStep(); saveLocal(); break;
+    case 'del-caution': doc.cautions.splice(idx,1); renderStep(); saveLocal(); updatePreview(); break;
+    case 'move-caution': moveItem(doc.cautions,idx,dir); renderStep(); saveLocal(); updatePreview(); break;
+
+    case 'add-flow':
+      doc.flow.push(doc.docType==='unit'
+        ? {range:'', topic:'', inquiry:'', acts:'', tool:'', role:''}
+        : {stage:'', min:0, grouping:[], title:'', acts:'', tool:'', role:''});
+      renderStep(); saveLocal(); updatePreview(); break;
+    case 'del-flow': if(doc.flow.length<=1){ toast('최소 1개가 필요해요.'); break; } doc.flow.splice(idx,1); renderStep(); saveLocal(); updatePreview(); break;
+    case 'move-flow': moveItem(doc.flow,idx,dir); renderStep(); saveLocal(); updatePreview(); break;
+
+    case 'print-doc': window.print(); break;
+    case 'download-json': {
+      const name = `설계안_${doc.docType==='unit'?'단원':'차시'}_${sanitizeName(doc.meta.subject)}_${sanitizeName(doc.meta.unit)}.json`;
+      download(name, JSON.stringify(doc,null,2), 'application/json;charset=utf-8');
+      toast('JSON 파일로 저장했어요. 홈 화면 [불러오기]로 다시 열 수 있어요.');
+      break;
+    }
+    case 'download-doc': downloadWordDoc(); break;
+    case 'import-json': $('#file-input').click(); break;
+
+    case 'open-std': openStdModal(btn.dataset.mode || 'standards', idx); break;
+    case 'close-std': $('#std-modal').classList.remove('open'); break;
+    case 'std-toggle': btn.parentElement.classList.toggle('open'); break;
+    case 'std-add': {
+      const o = stdFind(btn.dataset.code); if(!o) break;
+      const line = `[${o.c}] ${o.t}`;
+      if((doc.overview.standards||'').includes(line)){ toast('이미 추가된 성취기준이에요.'); break; }
+      doc.overview.standards = (doc.overview.standards ? doc.overview.standards.trim()+'\n' : '') + line;
+      if(step===1) renderStep();
+      saveLocal(); updatePreview();
+      toast(`[${o.c}] 성취기준을 추가했어요.`);
+      break;
+    }
+    case 'std-fill': {
+      const o = stdFind(btn.dataset.code); if(!o) break;
+      const r = doc.assessment[STDPICK.idx]; if(!r) break;
+      if((r.adv||r.base||r.low) && !confirm('이미 입력된 피드백이 있어요. 성취수준 A/B/C로 덮어쓸까요?')) break;
+      if(!r.element) r.element = o.t;
+      r.adv = o.A; r.base = o.B; r.low = o.C;
+      $('#std-modal').classList.remove('open');
+      if(step===2) renderStep();
+      saveLocal(); updatePreview();
+      toast('성취수준 A/B/C를 심화/기본/기초로 채웠어요. 문장을 수업에 맞게 다듬어 주세요!');
+      break;
+    }
+    case 'add-method': {
+      const r = doc.assessment[idx]; if(!r) break;
+      const mth = btn.dataset.m;
+      if((r.method||'').split(/\s*,\s*/).includes(mth)){ toast('이미 들어있는 평가도구예요.'); break; }
+      r.method = r.method ? r.method.replace(/\s*$/,'') + ', ' + mth : mth;
+      const inp = document.querySelector(`[data-bind="assessment.${idx}.method"]`);
+      if(inp) inp.value = r.method;
+      saveLocal(); updatePreviewDebounced();
+      break;
+    }
+    case 'toggle-theme': applyTheme(document.documentElement.dataset.theme==='dark' ? 'light' : 'dark'); break;
+    case 'open-ai': openAIModal(); break;
+    case 'close-ai': $('#ai-modal').classList.remove('open'); break;
+    case 'ai-tab': {
+      $$('#ai-modal .m-tabs button').forEach(b=>b.classList.toggle('on', b===btn));
+      $('#ai-tab-prompt').style.display = btn.dataset.tab==='prompt'?'block':'none';
+      $('#ai-tab-paste').style.display = btn.dataset.tab==='paste'?'block':'none';
+      break;
+    }
+    case 'copy-prompt': {
+      const t=$('#ai-prompt-text');
+      navigator.clipboard.writeText(t.value).then(()=>toast('프롬프트를 복사했어요! 챗봇에 붙여넣으세요.'))
+        .catch(()=>{ t.select(); document.execCommand('copy'); toast('프롬프트를 복사했어요!'); });
+      break;
+    }
+    case 'apply-ai': applyAIResponse(); break;
+  }
+});
+
+$('#file-input').addEventListener('change', e=>{
+  const f = e.target.files[0]; e.target.value='';
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const parsed = JSON.parse(reader.result);
+      doc = normalizeDoc(parsed); step=1;
+      saveLocal(); showWizard();
+      toast('JSON 파일을 불러왔어요.');
+    }catch(err){ toast('불러오기 실패: 올바른 설계안 JSON 파일이 아니에요.'); }
+  };
+  reader.readAsText(f,'utf-8');
+});
+
+/* ═══════════════════ AI 초안 도우미 ═══════════════════ */
+function buildPrompt(){
+  const u = doc.docType==='unit';
+  const m = doc.meta, o = doc.overview;
+  const given = [
+    m.subject && `- 교과: ${m.subject}`,
+    m.gradeSemester && `- 학년-학기: ${m.gradeSemester}`,
+    m.unit && `- 단원: ${m.unit}`,
+    m.period && `- 차시: ${m.period}`,
+    m.target && `- 대상: ${m.target}`,
+    o.topic && `- ${u?'핵심 아이디어':'수업 주제'}: ${o.topic}`,
+    o.standards && `- 성취기준: ${o.standards.replace(/\n/g,' / ')}`,
+    o.question && `- 탐구 질문: ${o.question}`,
+    o.tools && `- 활용할 AI·디지털 도구: ${o.tools.replace(/\n/g,', ')}`,
+    o.intent && `- 수업 의도 메모: ${o.intent}`
+  ].filter(Boolean).join('\n') || '- (아직 입력된 정보가 없습니다. 초등학교 수업을 가정하고 자유롭게 제안해 주세요.)';
+
+  const flowSpec = u
+    ? `"flow"는 차시 묶음 카드 배열입니다. 각 원소: {"range":"1차시"|"2~3차시" 형식, "topic":"차시 주제", "inquiry":"구조화된 탐구"|"안내된 탐구"|"개방형 탐구"(뒤로 갈수록 학생 주도성이 커지게), "acts":"▪ 활동명\\n- 세부 활동" 형식의 여러 줄 문자열, "tool":"사용 도구", "role":"도구의 역할"} — 4~6개 카드`
+    : `"flow"는 수업 단계 배열입니다. 각 원소: {"stage":"단계명(예: 관심 갖기/계획하기/탐색하기/정리하기)", "min":분(숫자, 전체 합계가 40 또는 80이 되게), "grouping":["전체"|"모둠"|"개별" 중 해당하는 것들], "title":"활동 제목", "acts":"▪ 교사 활동\\n- 학생 활동" 형식의 여러 줄 문자열, "tool":"사용 도구", "role":"도구의 역할"} — 4개 내외 단계`;
+
+  return `당신은 대한민국 2022 개정 교육과정에 정통한 수업 설계 전문가입니다.
+아래 정보를 바탕으로 「AI·디지털 도구 활용 ${u?'단원':'차시'} 교수·학습 설계안」 초안을 JSON으로 작성해 주세요.
+
+[입력 정보]
+${given}
+
+[작성 원칙]
+1. 학생 탐구 중심으로 설계하고, AI·디지털 도구는 '답을 주는 도구'가 아니라 탐구를 돕는 도구로 활용합니다.
+2. 피드백은 반드시 3수준으로: 심화("다양한 자료를 바탕으로 ~을 구체적으로 …할 수 있다"), 기본("~을 …할 수 있다"), 기초("도움을 받아 ~을 부분적으로 …할 수 있다") 패턴의 수행 수준 진술문.
+3. 유의사항(cautions)은 신뢰성 검증, 저작권·출처, 개인정보 보호, 디지털 시민성, AI 결과 비판적 수용 관점에서 4개 내외.
+4. ${flowSpec}
+
+[출력 형식 — 아래 스키마의 JSON만 출력하세요. 설명 문장 금지]
+{
+  "docType": "${doc.docType}",
+  "meta": {"subject":"교과","gradeSemester":"","unit":"","period":"${u?'1~6차시 형식':'9~10차시 형식'}","target":"","teacher":"○○○"},
+  "overview": {
+    "topic": "${u?'핵심 아이디어':'수업 주제'}",
+    "standards": "[코드] 성취기준 전문 (여러 개면 \\n으로 구분)",
+    "question": "탐구 질문",
+    "tools": "도구1\\n도구2 (한 줄에 하나)",
+    "intent": "${u?'단원 재구성 의도':'수업 의도'} (4~6문장)",
+    "analysis": "학생 및 과제 분석 (한 줄에 하나, 2~3개)"
+  },
+  "assessment": [
+    {"domain":"${u?'':'지식·이해 | 과정·기능 | 가치·태도 중 하나'}","element":"평가요소","adv":"심화 피드백","base":"기본 피드백","low":"기초 피드백","method":"평가도구(방법)"}
+  ],
+  "cautions": ["유의사항1","유의사항2"],
+  "flow": [ /* 위 4번 규칙의 형식 */ ]
+}`;
+}
+
+function openAIModal(){
+  $('#ai-prompt-text').value = buildPrompt();
+  $('#ai-modal').classList.add('open');
+}
+function applyAIResponse(){
+  const raw = $('#ai-paste-text').value;
+  const s = raw.indexOf('{'), e = raw.lastIndexOf('}');
+  if(s===-1 || e===-1 || e<=s){ toast('JSON을 찾지 못했어요. { }로 감싸진 응답 전체를 붙여넣어 주세요.'); return; }
+  try{
+    const parsed = JSON.parse(raw.slice(s,e+1));
+    const newDoc = normalizeDoc(parsed);
+    if(!confirm('AI 초안을 적용하면 현재 입력 내용을 덮어씁니다. 적용할까요?\n(적용 후 반드시 검토·수정하세요)')) return;
+    doc = newDoc; step = 1;
+    $('#ai-modal').classList.remove('open');
+    $('#ai-paste-text').value='';
+    saveLocal(); showWizard();
+    toast('AI 초안을 적용했어요. 1단계부터 검토하며 우리 수업에 맞게 수정하세요!');
+  }catch(err){ toast('JSON 해석에 실패했어요. 응답이 잘렸는지 확인하고 다시 시도해 주세요.'); }
+}
+
+/* ═══════════════════ 성취기준·성취수준 찾기 ═══════════════════ */
+const STDPICK = { mode:'standards', idx:null };
+
+function openStdModal(mode, idx){
+  STDPICK.mode = mode; STDPICK.idx = idx;
+  const banner = $('#std-mode-banner');
+  banner.innerHTML = mode==='levels'
+    ? `성취기준을 고르면 성취수준이 <b>A→심화, B→기본, C→기초</b> 피드백으로 <b>평가 ${idx+1}</b>에 채워져요. 채운 뒤 우리 반 수업에 맞게 다듬어 주세요.`
+    : `성취기준을 골라 <b>＋ 추가</b>를 누르면 개요의 성취기준 칸에 들어가요. 행을 클릭하면 성취수준(A/B/C)을 미리 볼 수 있어요.`;
+  // 필터 초기화 (문서의 학년·교과로 기본 설정)
+  const gsel = $('#std-grade'), ssel = $('#std-subject');
+  const grades = ['1~2학년군','3~4학년군','5~6학년군'];
+  let g0 = '';
+  const gm = (doc.meta.gradeSemester||'').match(/([1-6])\s*학년/);
+  if(gm) g0 = {1:'1~2학년군',2:'1~2학년군',3:'3~4학년군',4:'3~4학년군',5:'5~6학년군',6:'5~6학년군'}[gm[1]];
+  gsel.innerHTML = `<option value="">전체 학년군</option>` + grades.map(g=>`<option ${g===g0?'selected':''}>${g}</option>`).join('');
+  const subjects = [...new Set(STD_DATA.map(o=>stdSubject(o.c)))]
+    .sort((a,b)=>{ const ia=SUBJECTS.indexOf(a), ib=SUBJECTS.indexOf(b);
+      return (ia===-1?99:ia)-(ib===-1?99:ib) || a.localeCompare(b,'ko'); });
+  const s0 = subjects.includes(doc.meta.subject) ? doc.meta.subject : '';
+  ssel.innerHTML = `<option value="">전체 교과</option>` + subjects.map(s=>`<option ${s===s0?'selected':''}>${s}</option>`).join('');
+  $('#std-q').value = '';
+  renderStdList();
+  $('#std-modal').classList.add('open');
+}
+
+function renderStdList(){
+  const list = $('#std-list'), cnt = $('#std-count');
+  if(!STD_DATA.length){
+    list.innerHTML = `<div style="padding:20px; font-size:13.5px; color:var(--warn);">⚠️ 성취기준 데이터(standards-data.js)를 찾을 수 없어요. index.html과 같은 폴더에 함께 두세요.</div>`;
+    cnt.textContent=''; return;
+  }
+  const g = $('#std-grade').value, s = $('#std-subject').value;
+  const q = $('#std-q').value.trim().replace(/[\[\]]/g,'');
+  let items = STD_DATA.filter(o =>
+    (!g || stdGrade(o.c)===g) && (!s || stdSubject(o.c)===s) &&
+    (!q || o.c.includes(q) || o.t.includes(q)));
+  const total = items.length;
+  items = items.slice(0, 300);
+  const btn = o => STDPICK.mode==='levels'
+    ? `<button class="btn sm primary std-btn" data-action="std-fill" data-code="${o.c}">채우기</button>`
+    : `<button class="btn sm primary std-btn" data-action="std-add" data-code="${o.c}">＋ 추가</button>`;
+  list.innerHTML = items.map(o=>`
+    <div class="std-row">
+      <div class="std-head" data-action="std-toggle">
+        <span class="std-code">[${o.c}]</span>
+        <span class="std-text">${esc(o.t)}</span>
+        ${btn(o)}
+      </div>
+      <div class="std-levels">
+        <div class="lv"><b>A (심화)</b><span>${esc(o.A)}</span></div>
+        <div class="lv"><b>B (기본)</b><span>${esc(o.B)}</span></div>
+        <div class="lv"><b>C (기초)</b><span>${esc(o.C)}</span></div>
+      </div>
+    </div>`).join('') || `<div style="padding:20px; font-size:13.5px; color:var(--sub);">검색 결과가 없어요.</div>`;
+  cnt.textContent = `${total}건${total>300?' (앞 300건만 표시 — 검색어로 좁혀보세요)':''} · 2022 개정 교육과정 초등 성취기준`;
+}
+
+function stdFind(code){ return STD_DATA.find(o=>o.c===code); }
+
+/* ═══════════════════ DOCX(워드용 HTML) 내보내기 ═══════════════════ */
+function wordActsHTML(text){
+  const lines = String(text||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  return lines.map(l=>{
+    if(/^[-–]/.test(l)) return `<p style="margin:0 0 0 14pt;">- ${esc(l.replace(/^[-–]\s*/,''))}</p>`;
+    return `<p style="margin:0;">▪ ${esc(l.replace(/^[▪■•*]\s*/,''))}</p>`;
+  }).join('') || '<p style="margin:0;">&nbsp;</p>';
+}
+function wordLines(text, bullet){
+  const lines = String(text||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!lines.length) return '&nbsp;';
+  return lines.map(l=>esc((bullet||'')+l.replace(/^[·•-]\s*/,''))).join('<br>');
+}
+function downloadWordDoc(){
+  const u = doc.docType==='unit';
+  const m = doc.meta, o = doc.overview;
+  const L = u ? ['핵심 아이디어','탐구 질문','단원 재구성 의도'] : ['수업 주제','탐구 질문','수업 의도'];
+  const lblStyle = 'background:#EEF2F7;font-weight:bold;text-align:center;vertical-align:middle;';
+
+  const metaRow = `<tr><td style="${lblStyle}" width="90">학년-학기</td><td width="110">${esc(m.gradeSemester)}</td><td style="${lblStyle}" width="60">단원</td><td>${esc(m.unit)}</td><td style="${lblStyle}" width="55">차시</td><td width="90">${esc(m.period)}</td><td style="${lblStyle}" width="55">대상</td><td width="120">${esc(m.target)}</td><td style="${lblStyle}" width="80">지도교사</td><td width="90">${esc(m.teacher)}</td></tr>`;
+
+  const overview = `
+  <table border="1" cellspacing="0" cellpadding="5" width="100%" style="border-collapse:collapse;">${metaRow}</table>
+  <table border="1" cellspacing="0" cellpadding="5" width="100%" style="border-collapse:collapse;margin-top:-1px;">
+    <tr><td style="${lblStyle}" width="100">${L[0]}</td><td width="42%">${esc(o.topic)}</td><td style="${lblStyle}" width="110">성취기준</td><td>${wordLines(o.standards)}</td></tr>
+    <tr><td style="${lblStyle}">${L[1]}</td><td>${esc(o.question)}</td><td style="${lblStyle}">AI·디지털 도구</td><td>${wordLines(o.tools,'· ')}</td></tr>
+    <tr><td style="${lblStyle}">${L[2]}</td><td>${esc(o.intent)}</td><td style="${lblStyle}">학생 및 과제 분석</td><td>${wordLines(o.analysis,'· ')}</td></tr>
+  </table>`;
+
+  const assessRows = doc.assessment.map(r=>
+    `<tr>${u?'':`<td style="${lblStyle}">${esc(r.domain)}</td>`}<td>${esc(r.element)}</td><td>${esc(r.adv)}</td><td>${esc(r.base)}</td><td>${esc(r.low)}</td><td>${esc(r.method)}</td></tr>`
+  ).join('');
+  const assess = `
+  <table border="1" cellspacing="0" cellpadding="5" width="100%" style="border-collapse:collapse;">
+    <tr>${u?'':`<th style="${lblStyle}" rowspan="2" width="60">영역</th>`}<th style="${lblStyle}" rowspan="2" width="22%">평가요소</th><th style="${lblStyle}" colspan="3">피드백</th><th style="${lblStyle}" rowspan="2" width="14%">평가도구(방법)</th></tr>
+    <tr><th style="${lblStyle}">심화</th><th style="${lblStyle}">기본</th><th style="${lblStyle}">기초</th></tr>
+    ${assessRows}
+  </table>`;
+
+  const cautions = `
+  <table border="1" cellspacing="0" cellpadding="6" width="100%" style="border-collapse:collapse;">
+    <tr><td>${doc.cautions.map(c=>`<p style="margin:2pt 0;">✔ ${esc(c)}</p>`).join('') || '&nbsp;'}</td></tr>
+  </table>`;
+
+  let flow;
+  if(u){
+    flow = `
+    <table border="1" cellspacing="0" cellpadding="5" width="100%" style="border-collapse:collapse;">
+      <tr><th style="${lblStyle}" width="70">차시</th><th style="${lblStyle}">차시 주제 및 활동</th><th style="${lblStyle}" width="24%">도구·역할</th><th style="${lblStyle}" width="90">탐구 유형</th></tr>
+      ${doc.flow.map(f=>`<tr>
+        <td style="text-align:center;vertical-align:middle;font-weight:bold;">${esc(f.range)}</td>
+        <td><p style="margin:0;font-weight:bold;">${esc(f.topic)}</p>${wordActsHTML(f.acts)}</td>
+        <td><p style="margin:0;"><b>도구:</b> ${esc(f.tool)}</p><p style="margin:0;"><b>역할:</b> ${esc(f.role)}</p></td>
+        <td style="text-align:center;vertical-align:middle;">${esc(f.inquiry)}</td>
+      </tr>`).join('')}
+    </table>`;
+  }else{
+    const total = doc.flow.reduce((s,f)=>s+(parseInt(f.min,10)||0),0);
+    flow = `
+    <table border="1" cellspacing="0" cellpadding="5" width="100%" style="border-collapse:collapse;">
+      <tr><th style="${lblStyle}" rowspan="2" width="85">단계(분)</th><th style="${lblStyle}" rowspan="2">활동</th><th style="${lblStyle}" rowspan="2" width="22%">도구·역할</th><th style="${lblStyle}" colspan="3">학습 형태</th></tr>
+      <tr><th style="${lblStyle}" width="40">전체</th><th style="${lblStyle}" width="40">모둠</th><th style="${lblStyle}" width="40">개별</th></tr>
+      ${doc.flow.map(f=>`<tr>
+        <td style="text-align:center;vertical-align:middle;"><b>${esc(f.stage)}</b><br>(${f.min||0}분)</td>
+        <td><p style="margin:0;font-weight:bold;">${esc(f.title)}</p>${wordActsHTML(f.acts)}</td>
+        <td><p style="margin:0;"><b>도구:</b> ${esc(f.tool)}</p><p style="margin:0;"><b>역할:</b> ${esc(f.role)}</p></td>
+        ${GROUPINGS.map(g=>`<td style="text-align:center;vertical-align:middle;">${f.grouping.includes(g)?'●':''}</td>`).join('')}
+      </tr>`).join('')}
+      <tr><td colspan="6" style="text-align:right;font-weight:bold;background:#F8FAFC;">총 ${total}분</td></tr>
+    </table>`;
+  }
+
+  const secT = t=>`<p style="font-size:13pt;font-weight:bold;margin:14pt 0 5pt;">■ ${t}</p>`;
+  const pageBreak = '';
+
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>${esc(docTitleText())}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>
+@page WordSection1 { size:841.95pt 595.35pt; mso-page-orientation:landscape; margin:42pt 46pt; }
+div.WordSection1 { page:WordSection1; }
+body { font-family:"맑은 고딕","Malgun Gothic",sans-serif; font-size:10pt; line-height:1.4; }
+table { border-collapse:collapse; }
+td, th { border:0.75pt solid #333333; font-size:9.5pt; vertical-align:top; }
+p { margin:0; }
+</style></head>
+<body><div class="WordSection1">
+<p style="text-align:center;font-size:17pt;font-weight:bold;margin:6pt 0 12pt;">${esc(docTitleText())}</p>
+${overview}
+${secT((u?'단원':'차시')+' 교수·학습 설계')}
+${flow}
+${pageBreak}
+${secT('과정 중심 평가')}
+${assess}
+${secT('AI·디지털 활용 유의사항')}
+${cautions}
+</div></body></html>`;
+
+  const name = `AI디지털_${u?'단원':'차시'}설계안_${sanitizeName(m.subject)}_${sanitizeName(m.unit)}.doc`;
+  download(name, '﻿'+html, 'application/msword;charset=utf-8');
+  toast('DOCX(워드) 파일로 저장했어요. 워드나 한글에서 열어 마무리하세요!');
+}
+
+/* ═══════════════════ 테마 ═══════════════════ */
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  try{ localStorage.setItem('aidt-theme', t); }catch(e){}
+  $$('[data-action="toggle-theme"]').forEach(b=>{ b.textContent = t==='dark' ? '☀️' : '🌙'; });
+}
+
+/* ═══════════════════ 초기화 ═══════════════════ */
+applyTheme((()=>{ try{ return localStorage.getItem('aidt-theme') || 'light'; }catch(e){ return 'light'; } })());
+renderExampleGrid();
+renderDraftSlot();
+</script>
+</body>
+</html>
