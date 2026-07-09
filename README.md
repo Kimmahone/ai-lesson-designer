@@ -2,15 +2,19 @@
 
 인공지능 활용 선도교사 활용연수의 「AI·디지털 도구 활용 교수·학습 설계안」(1쪽 양식) 작성 실습용 웹 앱입니다.
 
+## 🌐 접속 주소
+
+- **Cloudflare Pages**: https://ai-lesson-designer.pages.dev
+- **GitHub Pages**: https://kimmahone.github.io/ai-lesson-designer/
+
 ## 실행 / 탑재
 
 - **`index.html` + `standards-data.js` 두 파일을 같은 폴더에** 두면 됩니다. 서버·설치·외부 라이브러리·API 키가 전혀 필요 없습니다.
 - 더블클릭으로 바로 실행되며, GitHub Pages·학교 홈페이지·LMS 등 아무 곳에나 올리면 됩니다. 오프라인에서도 동작합니다.
 
-### GitHub Pages 배포 방법
-1. GitHub에서 새 저장소(예: `lesson-designer`)를 만들고 `index.html`, `standards-data.js`, `README.md`를 업로드
-2. 저장소 **Settings → Pages → Branch: main / (root)** 선택 후 저장
-3. 1~2분 뒤 `https://<아이디>.github.io/lesson-designer/` 주소로 접속
+### 재배포 방법 (수정 후)
+- **GitHub Pages**: 이 폴더에서 `git add -A && git commit -m "수정 내용" && git push` → 1~2분 내 반영
+- **Cloudflare Pages**: `npx wrangler pages deploy . --project-name ai-lesson-designer --branch main` (이 폴더에서 실행)
 
 ```
 수업설계안 실습 앱/
