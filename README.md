@@ -1,10 +1,11 @@
 # 📘 AI·디지털 수업 설계안 실습 앱
 
-인공지능 활용 선도교사 활용연수의 「AI·디지털 도구 활용 교수·학습 설계안」(1쪽 양식) 작성 실습용 웹 앱입니다.
+교사와 예비교원이 AI·디지털 도구를 활용한 단원·차시 교수·학습 설계안을 작성하는 웹 앱입니다.
 
 ## 🌐 접속 주소
 
 - **Cloudflare Pages**: https://ai-lesson-designer.pages.dev
+- **차시 설계안 바로 작성**: https://ai-lesson-designer.pages.dev/?start=lesson
 - **GitHub Pages**: https://kimmahone.github.io/ai-lesson-designer/
 
 ## 실행 / 탑재
