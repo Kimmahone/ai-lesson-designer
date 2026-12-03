@@ -499,7 +499,7 @@ html[data-theme="dark"] .guide, html[data-theme="dark"] .step-card{background:va
 'use strict';
 /* ═══════════════════ 상수 · 데이터 ═══════════════════ */
 const LS_KEY = 'aidt-plan-designer-v1';
-const SUBJECTS = ['국어','사회','도덕','수학','과학','실과','체육','음악','미술','영어','창의적 체험활동'];
+const SUBJECTS = ['국어','사회','도덕','수학','과학','실과','체육','음악','미술','영어','역사','지리','기술·가정','정보','창의적 체험활동'];
 const DOMAINS = ['지식·이해','과정·기능','가치·태도'];
 const INQUIRIES = ['구조화된 탐구','안내된 탐구','개방형 탐구'];
 const GROUPINGS = ['전체','모둠','개별'];
@@ -979,10 +979,8 @@ function stepBasic(){
     <h3>1. 기본 정보</h3>
     <p class="desc">설계안 상단 표에 들어가는 기본 정보입니다.</p>
     <div class="grid3">
-      ${field('교과', `<select data-bind="meta.subject">
-        <option value="">선택하세요</option>
-        ${SUBJECTS.map(s=>`<option ${m.subject===s?'selected':''}>${s}</option>`).join('')}
-      </select>`)}
+      ${field('교과', `<input list="subject-options" data-bind="meta.subject" value="${escAttr(m.subject)}" placeholder="예: 역사, 지리, 물리학">
+        <datalist id="subject-options">${SUBJECTS.map(s=>`<option value="${escAttr(s)}"></option>`).join('')}</datalist>`)}
       ${field('학년-학기', inp('meta.gradeSemester', m.gradeSemester, '예: 4학년 1학기'))}
       ${field('단원', inp('meta.unit', m.unit, u?'예: 2. 민주주의와 시민 참여':'예: 2. 우리 지역의 국가유산'))}
       ${field('차시', inp('meta.period', m.period, u?'예: 1~6차시':'예: 9~10차시'))}
