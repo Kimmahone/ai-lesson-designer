@@ -241,6 +241,14 @@ td.tools-cell{vertical-align:middle;}
 .std-filters{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;}
 .std-filters select{width:auto; min-width:120px;}
 .std-filters input{flex:1; min-width:160px;}
+.std-filters select{max-width:100%;flex:1 1 120px}
+.std-filters input{flex-basis:100%;min-width:0}
+.std-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:8px}
+#std-modal .std-code{white-space:normal;margin-bottom:3px}
+.std-text{min-width:0;overflow-wrap:anywhere}
+.std-btn:disabled{opacity:.6;cursor:default}
+#std-modal .m-body{overflow-y:auto}
+#std-modal .std-list{max-height:38vh}
 .std-list{border:1px solid var(--line); border-radius:10px; max-height:46vh; overflow:auto;}
 .std-row{border-bottom:1px solid var(--line); padding:10px 14px;}
 .std-row:last-child{border-bottom:none;}
@@ -412,7 +420,7 @@ html[data-theme="dark"] .guide, html[data-theme="dark"] .step-card{background:va
     </details>
 
     <p class="footer-note">모든 데이터는 내 기기(브라우저)에만 저장됩니다 · AI가 제안한 내용은 그대로 옮기지 않고 교사의 검토를 거쳐 사용합니다</p>
-    <p class="footer-note" style="margin-top:10px;">설계안 양식·예시안: 한국교육학술정보원(KERIS) 교수·학습 설계 자료 · 성취기준·성취수준: 2022 개정 교육과정에 따른 성취수준(한국교육과정평가원)<br>ⓒ 2026. 포항양덕초등학교 김정준. 교육 목적으로 자유롭게 활용할 수 있습니다.</p>
+    <p class="footer-note" style="margin-top:10px;">설계안 양식·예시안: 한국교육학술정보원(KERIS) 교수·학습 설계 자료 · 중·고 성취기준은 교육부 고시 제2022-33호 · 초등 성취기준·성취수준: 2022 개정 교육과정에 따른 성취수준(한국교육과정평가원)<br>ⓒ 2026. 포항양덕초등학교 김정준. 교육 목적으로 자유롭게 활용할 수 있습니다.</p>
   </section>
 
   <!-- ═══════════ 위저드 ═══════════ -->
@@ -474,18 +482,23 @@ html[data-theme="dark"] .guide, html[data-theme="dark"] .step-card{background:va
 <div class="modal-back" id="std-modal">
   <div class="modal">
     <div class="m-head">
-      <h3>📚 성취기준·성취수준 찾기</h3>
+      <h3>📚 성취기준 찾기</h3>
       <button class="btn ghost" data-action="close-std">✕ 닫기</button>
     </div>
     <div class="m-body">
       <div class="ai-banner" id="std-mode-banner"></div>
       <div class="std-filters">
-        <select id="std-grade"></select>
-        <select id="std-subject"></select>
-        <input id="std-q" placeholder="🔍 검색 (예: 지역, 분수, [4사06-01])">
+        <select id="std-school" aria-label="검색 학교급"></select>
+        <select id="std-grade" aria-label="학년군 또는 교과"></select>
+        <select id="std-subject" aria-label="과목"></select>
+        <input id="std-q" type="search" aria-label="키워드 또는 코드" placeholder="🔍 검색 (예: 지역, 분수, [4사06-01])">
       </div>
+      <div class="std-bar"><span id="std-count" role="status"></span><button class="btn sm" data-action="std-reset">필터 초기화</button></div>
       <div class="std-list" id="std-list"></div>
-      <div class="std-count" id="std-count"></div>
+      <details class="ex-tip" id="std-source"><summary>교육부 원문과 적용 학년 확인</summary>
+        <p><a href="https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=141&amp;boardSeq=93458&amp;lev=0&amp;m=0302" target="_blank" rel="noopener">교육부 고시 제2022-33호 · 붙임 2·3 ↗</a>의 성취기준 표를 옮겼습니다. 수식은 한 줄로 표시합니다.</p>
+        <p>중·고 2026학년도 1·2학년, 2027학년도부터 전 학년에 적용합니다. 2015 개정·직업계고 전문교과·학교 자체 과목은 직접 입력하세요.</p>
+      </details>
     </div>
   </div>
 </div>
@@ -495,6 +508,7 @@ html[data-theme="dark"] .guide, html[data-theme="dark"] .step-card{background:va
 <input type="file" id="file-input" accept=".json,application/json" style="display:none;">
 
 <script src="standards-data.js"></script>
+<script src="secondary-2022.js?v=20261203"></script>
 <script>
 'use strict';
 /* ═══════════════════ 상수 · 데이터 ═══════════════════ */
@@ -795,7 +809,7 @@ function deepCopy(o){ return JSON.parse(JSON.stringify(o)); }
 function blankDoc(type){
   const base = {
     docType:type,
-    meta:{ subject:'', gradeSemester:'', unit:'', period:'', target:'', teacher:'' },
+    meta:{ school:'', subject:'', gradeSemester:'', unit:'', period:'', target:'', teacher:'' },
     overview:{ topic:'', standards:'', question:'', tools:'', intent:'', analysis:'' },
     assessment:[], cautions:[], flow:[]
   };
@@ -973,18 +987,19 @@ function renderStep(){
 function stepBasic(){
   const u = doc.docType==='unit';
   const o = doc.overview, m = doc.meta;
-  const ex = u ? EXAMPLES.unit_social.doc : EXAMPLES.lesson_social.doc;
+  const school=schoolOf(), ex=overviewExample(school,u);
   return `
   <div class="step-card">
     <h3>1. 기본 정보</h3>
     <p class="desc">설계안 상단 표에 들어가는 기본 정보입니다.</p>
     <div class="grid3">
-      ${field('교과', `<input list="subject-options" data-bind="meta.subject" value="${escAttr(m.subject)}" placeholder="예: 역사, 지리, 물리학">
-        <datalist id="subject-options">${SUBJECTS.map(s=>`<option value="${escAttr(s)}"></option>`).join('')}</datalist>`)}
-      ${field('학년-학기', inp('meta.gradeSemester', m.gradeSemester, '예: 4학년 1학기'))}
+      ${field('학교급', `<select aria-label="학교급" data-bind="meta.school">${options(schools,school)}</select>`)}
+      ${field('교과·과목', `<input list="subject-options" data-bind="meta.subject" value="${escAttr(m.subject)}" placeholder="예: 역사, 지리, 물리학">
+        <datalist id="subject-options">${subjectsFor(school).map(s=>`<option value="${escAttr(s)}"></option>`).join('')}</datalist>`)}
+      ${field('학년-학기', inp('meta.gradeSemester', m.gradeSemester, '예: 2학년 1학기'))}
       ${field('단원', inp('meta.unit', m.unit, u?'예: 2. 민주주의와 시민 참여':'예: 2. 우리 지역의 국가유산'))}
       ${field('차시', inp('meta.period', m.period, u?'예: 1~6차시':'예: 9~10차시'))}
-      ${field('대상', inp('meta.target', m.target, '예: 중학교 2학년'))}
+      ${field('대상', inp('meta.target', m.target, '예: '+school+' 2학년'))}
       ${field('지도교사', inp('meta.teacher', m.teacher, '예: ○○○'))}
     </div>
   </div>
@@ -1004,9 +1019,9 @@ function stepBasic(){
           '', ex.overview.intent)}
       </div>
       <div>
-        ${field('성취기준 <button type="button" class="btn sm" data-action="open-std" data-mode="standards" style="margin-left:8px;">📚 찾아보기</button>',
-          ta('overview.standards', o.standards, '[4사06-01] 지역의 박물관, 기념관, 유적지 등을…', 3),
-          '초등 성취기준은 찾아보기에서 선택하세요. 중·고등학교는 해당 교과의 성취기준을 직접 입력하세요.', ex.overview.standards)}
+        ${field('성취기준 <button type="button" class="btn sm" data-action="open-std" data-mode="standards" style="margin-left:8px;">📚 성취기준 찾기</button>',
+          ta('overview.standards', o.standards, '과목·키워드·코드로 찾거나 직접 입력하세요.', 3),
+          '2022 개정 교육과정 · 융합 수업은 과목을 바꿔 여러 기준을 추가하세요.', ex.overview.standards)}
         ${field('AI·디지털 도구',
           ta('overview.tools', o.tools, '한 줄에 하나씩 입력\n예: 패들렛', 3),
           '아래 도구 예시를 참고하세요.')}
@@ -1033,7 +1048,7 @@ function stepAssess(){
           ${DOMAINS.map(d=>`<option ${r.domain===d?'selected':''}>${d}</option>`).join('')}
         </select>`}
         <div class="row-tools">
-          <button class="btn sm" data-action="open-std" data-mode="levels" data-idx="${i}" title="성취기준을 고르면 성취수준 A/B/C가 심화/기본/기초 피드백으로 들어가요">📚 성취수준 불러오기</button>
+          <button class="btn sm" data-action="open-std" data-mode="levels" data-idx="${i}" title="학교급에 맞는 기준 찾기">📚 평가 기준 찾기</button>
           <button class="btn sm" data-action="scaffold-feedback" data-idx="${i}" title="비어 있는 피드백 칸에 3수준 문형을 넣어줘요">✏️ 3수준 문형</button>
           <button class="btn sm" data-action="move-assess" data-idx="${i}" data-dir="-1">↑</button>
           <button class="btn sm" data-action="move-assess" data-idx="${i}" data-dir="1">↓</button>
@@ -1052,7 +1067,7 @@ function stepAssess(){
   return `
   <div class="step-card">
     <h3>과정 중심 평가</h3>
-    <p class="desc">${u?'단원 전체의 평가요소와 3수준 피드백을 작성합니다.':'영역(지식·이해/과정·기능/가치·태도)별 평가요소와 3수준 피드백을 작성합니다.'} <b>📚 성취수준 불러오기</b>를 누르면 선택한 성취기준의 성취수준 A/B/C가 심화/기본/기초 피드백으로 자동 입력돼요.</p>
+    <p class="desc">${u?'단원 전체의 평가요소와 3수준 피드백을 작성합니다.':'영역(지식·이해/과정·기능/가치·태도)별 평가요소와 3수준 피드백을 작성합니다.'} <b>📚 평가 기준 찾기</b>에서 중·고등학교는 성취기준을 평가요소로 옮길 수 있습니다. 심화·기본·기초는 수업용 피드백입니다. 초등은 성취수준 A/B/C도 불러올 수 있습니다.</p>
     <div class="tip-box"><b>피드백 3수준 작성 요령</b> — 수행 수준이 드러나는 진술문으로 써요.<br>
     심화: "다양한 자료를 바탕으로 ~을 <b>구체적으로</b> 설명할 수 있다" · 기본: "~을 설명할 수 있다" · 기초: "<b>도움을 받아</b> ~을 부분적으로 할 수 있다"</div>
     ${rows}
@@ -1147,7 +1162,7 @@ function stepFlow(){
   <div class="step-card">
     <h3>${u?'단원':'차시'} 교수·학습 설계</h3>
     <p class="desc">${u?'차시 묶음별 카드로 단원의 탐구 흐름을 설계합니다. 시간이 흐를수록 학생 주도성이 커지도록 배치해 보세요.':'수업 단계별 활동·시간·학습 형태를 설계합니다.'}</p>
-    ${u?'':`<div style="margin-bottom:14px;"><span class="time-sum" id="time-sum"></span> <span class="hint" style="display:inline;">· 1차시 40분, 2차시(블록) 80분 기준</span></div>`}
+    ${u?'':`<div style="margin-bottom:14px;"><span class="time-sum" id="time-sum"></span> <span class="hint" style="display:inline;">· ${schoolOf()} 1차시 ${periodMinutes()}분 기준 · 학교 운영에 맞게 조절하세요.</span></div>`}
     ${cards}
     <button class="btn" data-action="add-flow">＋ ${u?'차시 카드':'단계'} 추가</button>
   </div>
@@ -1207,7 +1222,7 @@ function v(s){ return s ? esc(s) : '<span class="empty-dash">－</span>'; }
 function docTitleText(){
   const u = doc.docType==='unit';
   const s = doc.meta.subject;
-  const sub = s ? (s==='창의적 체험활동' ? s+' ' : s+'과') : '(        )과';
+  const sub = s ? (s==='창의적 체험활동'||schoolOf()!==schools[0] ? s : s+'과') : '(        )과';
   return `${sub} AI·디지털 도구 활용 ${u?'단원':'차시'} 교수·학습 설계안`.replace('  ',' ');
 }
 
@@ -1449,7 +1464,7 @@ function updatePreview(){
   if(ts && doc.docType==='lesson'){
     const total = doc.flow.reduce((s,f)=>s+(parseInt(f.min,10)||0),0);
     ts.textContent = `현재 합계 ${total}분`;
-    ts.className = 'time-sum' + ((total===40||total===80)?'':' bad');
+    ts.className = 'time-sum' + ((total>0&&total%periodMinutes()===0)?'':' bad');
   }
 }
 const updatePreviewDebounced = debounce(updatePreview, 180);
@@ -1495,12 +1510,26 @@ function setPath(path, value){
 }
 
 document.addEventListener('input', e=>{
+  if(e.target.id==='std-school'){configureStd();return}
+  if(e.target.id==='std-grade')$('#std-subject').innerHTML=options(subjectsFor($('#std-school').value,e.target.value),'','전체 과목');
+  if(e.target.id==='std-grade'||e.target.id==='std-subject')$('#std-q').value='';
   if(e.target.id && e.target.id.startsWith('std-')){ renderStdList(); return; }
   const bind = e.target.dataset.bind;
   if(bind){
     let val = e.target.value;
     if(e.target.type==='number') val = parseInt(val,10)||0;
     setPath(bind, val);
+    if(bind==='meta.school'){
+      const defaults=['10,20,40,10','5,10,25,5','5,10,30,5'];
+      if(doc.docType==='lesson'&&!doc.meta.period&&doc.flow.every(r=>!r.title&&!r.acts&&!r.tool)&&
+         defaults.includes(doc.flow.map(r=>r.min).join(','))){
+        const times=defaults[schools.indexOf(val)].split(',');
+        doc.flow.forEach((r,i)=>r.min=Number(times[i]));
+      }
+      renderStep(); saveLocal();updatePreview();
+      toast('기존 과목과 성취기준은 그대로입니다. 학교급에 맞는지 확인하세요.');
+      return;
+    }
     if(bind.startsWith('meta.')) renderStepNav();
     saveLocalDebounced(); updatePreviewDebounced();
     return;
@@ -1581,11 +1610,15 @@ document.addEventListener('click', e=>{
     case 'open-std': openStdModal(btn.dataset.mode || 'standards', idx); break;
     case 'close-std': $('#std-modal').classList.remove('open'); break;
     case 'std-toggle': btn.parentElement.classList.toggle('open'); break;
+    case 'std-reset': configureStd(); break;
+    case 'std-more': renderStdList(Number(btn.dataset.limit));break;
     case 'std-add': {
       const o = stdFind(btn.dataset.code); if(!o) break;
       const line = `[${o.c}] ${o.t}`;
       if((doc.overview.standards||'').includes(line)){ toast('이미 추가된 성취기준이에요.'); break; }
       doc.overview.standards = (doc.overview.standards ? doc.overview.standards.trim()+'\n' : '') + line;
+      if(!doc.meta.subject.trim()){doc.meta.subject=o.s;doc.meta.school=o.school;}
+      btn.disabled=true;btn.textContent='추가됨';
       if(step===1) renderStep();
       saveLocal(); updatePreview();
       toast(`[${o.c}] 성취기준을 추가했어요.`);
@@ -1594,6 +1627,14 @@ document.addEventListener('click', e=>{
     case 'std-fill': {
       const o = stdFind(btn.dataset.code); if(!o) break;
       const r = doc.assessment[STDPICK.idx]; if(!r) break;
+      if(o.book){
+        if(r.element&&!confirm('평가요소를 선택한 성취기준으로 바꿀까요? 기존 피드백은 유지됩니다.'))break;
+        r.element=stdLine(o);
+        $('#std-modal').classList.remove('open');
+        renderStep();saveLocal();updatePreview();
+        toast('평가요소를 학생이 보여 줄 행동으로 다듬어 보세요.');
+        break;
+      }
       if((r.adv||r.base||r.low) && !confirm('이미 입력된 피드백이 있어요. 성취수준 A/B/C로 덮어쓸까요?')) break;
       if(!r.element) r.element = o.t;
       r.adv = o.A; r.base = o.B; r.low = o.C;
@@ -1652,6 +1693,7 @@ function buildPrompt(){
   const u = doc.docType==='unit';
   const m = doc.meta, o = doc.overview;
   const given = [
+    `- 학교급: ${schoolOf()}`,
     m.subject && `- 교과: ${m.subject}`,
     m.gradeSemester && `- 학년-학기: ${m.gradeSemester}`,
     m.unit && `- 단원: ${m.unit}`,
@@ -1678,6 +1720,7 @@ function buildPrompt(){
 ${given}
 
 [작성 원칙]
+입력한 성취기준은 코드와 원문을 그대로 유지하세요. 입력이 없으면 standards를 비우고 코드를 만들지 마세요.
 1. 학생 탐구 중심으로 설계하고, AI·디지털 도구는 '답을 주는 도구'가 아니라 탐구를 돕는 도구로 활용합니다.
 2. 피드백은 반드시 3수준(심화·기본·기초)의 수행 수준 진술문으로 작성하되, 영역마다 서술 방식을 다르게 합니다.
    - 지식·이해: 개념·관계의 '이해/설명' 중심 (예 심화 "○○의 개념과 관계를 정확히 이해하고 상황에 적용하여 설명할 수 있다")
@@ -1733,62 +1776,96 @@ function applyAIResponse(){
 /* ═══════════════════ 성취기준·성취수준 찾기 ═══════════════════ */
 const STDPICK = { mode:'standards', idx:null };
 
+const schools=['초등학교','중학교','고등학교'];
+const books={5:'국어',6:'도덕',7:'사회',8:'수학',9:'과학',10:'기술·가정 및 정보',11:'체육',12:'음악',13:'미술',14:'영어',16:'제2외국어',17:'한문',18:'선택',19:'교양',20:'과학 계열',21:'체육 계열',22:'예술 계열'};
+const catalog=[
+  ...STD_DATA.map(o=>({...o,s:stdSubject(o.c),school:schools[0],g:stdGrade(o.c)})),
+  ...(window.SECONDARY_2022||[]).map(([book,s,c,t])=>({book,s,c,t,g:books[book],school:schools[c[0]==='9'?1:2]}))
+];
+const compact=t=>String(t).normalize('NFKC').toLowerCase().replace(/[\s\[\]·⋅()\-]/g,'');
+const aliases={'사회(일반사회)':'일사','사회(지리)':'지리','기술·가정':'기가'};
+catalog.forEach((o,id)=>{o.id=id;o.search=compact([o.c,o.s,o.g,o.t,aliases[o.s]||''].join('|'))});
+function schoolOf(m=doc.meta){
+  if(schools.includes(m.school))return m.school;
+  const hint=m.target+' '+m.gradeSemester;
+  if(/고등|고\s*[123]/.test(hint))return schools[2];
+  if(/중학|중등|중\s*[123]/.test(hint))return schools[1];
+  if(/초등|초\s*[1-6]|[456]\s*학년/.test(hint))return schools[0];
+  const code=(doc.overview.standards||'').match(/\[(10|12|9|2|4|6)/);
+  if(code)return schools[+code[1]>=10?2:+code[1]===9?1:0];
+  const matches=schools.filter(s=>subjectsFor(s).includes(m.subject));
+  if(matches.length===1)return matches[0];
+  return new URLSearchParams(location.search).get('start')==='lesson'?schools[1]:schools[0];
+}
+function subjectsFor(school,group=''){
+  return [...new Set(catalog.filter(o=>o.school===school&&(!group||o.g===group)).map(o=>o.s))];
+}
+function periodMinutes(){return [40,45,50][schools.indexOf(schoolOf())]}
+function stdLine(o){return `[${o.c}] ${o.t}`}
+function overviewExample(school,u){
+  if(school===schools[0])return (u?EXAMPLES.unit_social:EXAMPLES.lesson_social).doc;
+  const mid=school===schools[1];
+  const ids=mid?['9역01-02','9미03-02']:['12미03-01'];
+  return {overview:{topic:mid?'유물과 출토지로 읽는 지역의 역사':'작품 속 풍경과 오늘의 도시',
+    question:mid?'이 유물의 쓰임을 짐작하려면 어떤 흔적과 장소를 살펴야 할까?':'그림 속 강변과 오늘의 지도를 비교하면 도시 생활이 어떻게 달라졌을까?',
+    intent:'학생이 작품과 지도에서 단서를 골라 전시 해설을 쓴다. AI가 쓴 해설과 비교해 근거가 부족한 문장을 고친다.',
+    analysis:'관찰한 사실과 추측을 구분하기 어려운 학생에게는 두 칸으로 나눈 기록지를 제공한다.',
+    standards:catalog.filter(o=>ids.includes(o.c)).map(stdLine).join('\n')}};
+}
+function options(items,selected,all){
+  return (all?`<option value="">${all}</option>`:'')+items.map(v=>`<option ${v===selected?'selected':''}>${esc(v)}</option>`).join('');
+}
 function openStdModal(mode, idx){
-  STDPICK.mode = mode; STDPICK.idx = idx;
-  const banner = $('#std-mode-banner');
-  banner.innerHTML = mode==='levels'
-    ? `성취기준을 고르면 성취수준이 <b>A→심화, B→기본, C→기초</b> 피드백으로 <b>평가 ${idx+1}</b>에 채워져요. 채운 뒤 우리 반 수업에 맞게 다듬어 주세요.`
-    : `성취기준을 골라 <b>＋ 추가</b>를 누르면 개요의 성취기준 칸에 들어가요. 행을 클릭하면 성취수준(A/B/C)을 미리 볼 수 있어요.`;
-  // 필터 초기화 (문서의 학년·교과로 기본 설정)
-  const gsel = $('#std-grade'), ssel = $('#std-subject');
-  const grades = ['1~2학년군','3~4학년군','5~6학년군'];
-  let g0 = '';
-  const gm = (doc.meta.gradeSemester||'').match(/([1-6])\s*학년/);
-  if(gm) g0 = {1:'1~2학년군',2:'1~2학년군',3:'3~4학년군',4:'3~4학년군',5:'5~6학년군',6:'5~6학년군'}[gm[1]];
-  gsel.innerHTML = `<option value="">전체 학년군</option>` + grades.map(g=>`<option ${g===g0?'selected':''}>${g}</option>`).join('');
-  const subjects = [...new Set(STD_DATA.map(o=>stdSubject(o.c)))]
-    .sort((a,b)=>{ const ia=SUBJECTS.indexOf(a), ib=SUBJECTS.indexOf(b);
-      return (ia===-1?99:ia)-(ib===-1?99:ib) || a.localeCompare(b,'ko'); });
-  const s0 = subjects.includes(doc.meta.subject) ? doc.meta.subject : '';
-  ssel.innerHTML = `<option value="">전체 교과</option>` + subjects.map(s=>`<option ${s===s0?'selected':''}>${s}</option>`).join('');
-  $('#std-q').value = '';
-  renderStdList();
+  STDPICK.mode=mode; STDPICK.idx=idx;
+  $('#std-school').innerHTML=options(schools,schoolOf());
+  configureStd(true);
   $('#std-modal').classList.add('open');
+  $('#std-school').focus();
 }
-
-function renderStdList(){
-  const list = $('#std-list'), cnt = $('#std-count');
-  if(!STD_DATA.length){
-    list.innerHTML = `<div style="padding:20px; font-size:13.5px; color:var(--warn);">⚠️ 성취기준 데이터(standards-data.js)를 찾을 수 없어요. index.html과 같은 폴더에 함께 두세요.</div>`;
-    cnt.textContent=''; return;
-  }
-  const g = $('#std-grade').value, s = $('#std-subject').value;
-  const q = $('#std-q').value.trim().replace(/[\[\]]/g,'');
-  let items = STD_DATA.filter(o =>
-    (!g || stdGrade(o.c)===g) && (!s || stdSubject(o.c)===s) &&
-    (!q || o.c.includes(q) || o.t.includes(q)));
-  const total = items.length;
-  items = items.slice(0, 300);
-  const btn = o => STDPICK.mode==='levels'
-    ? `<button class="btn sm primary std-btn" data-action="std-fill" data-code="${o.c}">채우기</button>`
-    : `<button class="btn sm primary std-btn" data-action="std-add" data-code="${o.c}">＋ 추가</button>`;
-  list.innerHTML = items.map(o=>`
-    <div class="std-row">
-      <div class="std-head" data-action="std-toggle">
-        <span class="std-code">[${o.c}]</span>
-        <span class="std-text">${esc(o.t)}</span>
-        ${btn(o)}
-      </div>
-      <div class="std-levels">
-        <div class="lv"><b>A (심화)</b><span>${esc(o.A)}</span></div>
-        <div class="lv"><b>B (기본)</b><span>${esc(o.B)}</span></div>
-        <div class="lv"><b>C (기초)</b><span>${esc(o.C)}</span></div>
-      </div>
-    </div>`).join('') || `<div style="padding:20px; font-size:13.5px; color:var(--sub);">검색 결과가 없어요.</div>`;
-  cnt.textContent = `${total}건${total>300?' (앞 300건만 표시 — 검색어로 좁혀보세요)':''} · 2022 개정 교육과정 초등 성취기준`;
+function configureStd(initial=false){
+  const school=$('#std-school').value, elementary=school===schools[0], high=school===schools[2];
+  const subject=initial?doc.meta.subject:'';
+  const groups=[...new Set(catalog.filter(o=>o.school===school).map(o=>o.g))];
+  const gm=initial&&elementary&&doc.meta.gradeSemester.match(/([1-6])\s*학년/);
+  const group=gm?STD_GRADE[Math.ceil(+gm[1]/2)*2]:(!subjectsFor(school).includes(subject)?subject:'');
+  $('#std-grade').hidden=!(elementary||high);
+  $('#std-grade').innerHTML=options(groups,elementary||high?group:'',elementary?'전체 학년군':'전체 교과');
+  const list=subjectsFor(school,$('#std-grade').value);
+  const matched=list.find(v=>compact(v)===compact(subject)||aliases[v]===subject);
+  $('#std-subject').innerHTML=options(list,matched,'전체 과목');
+  $('#std-q').value=school===schools[1]&&subject==='사회'?'사회':'';
+  $('#std-q').placeholder=elementary?'검색어 또는 코드':high?'예: 통합사회, [10공수1-01-01]':'예: 문화유산, [9역01-02]';
+  $('#std-mode-banner').textContent=STDPICK.mode==='levels'
+    ? elementary?'초등 성취수준 A/B/C를 피드백에 불러옵니다.':'평가요소에 성취기준을 옮깁니다. 피드백은 학생이 보여 줄 근거에 맞춰 직접 쓰세요.'
+    : elementary?'기준을 누르면 성취수준 A/B/C가 보입니다.':(high?'교과를 고르면 해당 과목만 표시됩니다.':'중학교 1~3학년군 기준입니다.')+' 과목을 바꿔 여러 기준을 추가할 수 있습니다.';
+  $('#std-source').hidden=elementary;
+  renderStdList();
 }
-
-function stdFind(code){ return STD_DATA.find(o=>o.c===code); }
+function renderStdList(limit=60){
+  const school=$('#std-school').value,group=$('#std-grade').value,s=$('#std-subject').value;
+  const query=$('#std-q').value.trim(), tokens=query.split(/\s+/).map(compact);
+  const all=catalog.filter(o=>o.school===school);
+  const items=all.filter(o=>(!group||o.g===group)&&(!s||s===o.s)&&
+    (o.search.includes(compact(query))||tokens.every(k=>o.search.includes(k))));
+  const levels=STDPICK.mode==='levels';
+  const list=$('#std-list'),scroll=list.scrollTop;
+  list.innerHTML=items.slice(0,limit).map(o=>{
+    const added=!levels&&doc.overview.standards.includes(stdLine(o));
+    const caution=o.c==='12스경02-02'?' · 원문 표의 중복 코드. 해설과 대조하세요.':'';
+    return `<div class="std-row">
+      <div class="std-head" ${o.book?'style="cursor:default"':'data-action="std-toggle"'}>
+        <div class="std-text"><div class="std-code">${esc(o.s)} · [${esc(o.c)}]</div>${esc(o.t)}
+        ${o.book?`<div class="std-count">별책 ${o.book} · ${esc(o.g)}${caution}</div>`:''}</div>
+        <button class="btn sm primary std-btn" ${added?'disabled':''} data-action="${levels?'std-fill':'std-add'}" data-code="${o.id}">${levels?(o.book?'평가요소':'채우기'):added?'추가됨':'＋ 추가'}</button>
+      </div>
+      ${o.book?'':`<div class="std-levels">${['A','B','C'].map(v=>`<div class="lv"><b>${v}</b><span>${esc(o[v])}</span></div>`).join('')}</div>`}
+    </div>`;
+  }).join('')||`<p style="padding:14px">${all.length?'검색 결과가 없습니다. 과목을 바꾸거나 필터를 초기화해 보세요.':'기준 파일을 불러오지 못했습니다. 새로고침하거나 직접 입력하세요.'}</p>`;
+  if(items.length>limit)list.insertAdjacentHTML('beforeend',`<button class="btn" style="width:100%" data-action="std-more" data-limit="${limit+60}">더 보기</button>`);
+  list.scrollTop=limit>60?scroll:0;
+  $('#std-count').textContent=`2022 개정 · ${school} · ${items.length.toLocaleString()}건`;
+}
+function stdFind(id){return catalog[Number(id)]}
 
 /* ═══════════════════ DOCX(워드용 HTML) 내보내기 ═══════════════════ */
 function wordActsHTML(text){
@@ -1914,7 +1991,10 @@ renderDraftSlot();
 if (new URLSearchParams(location.search).get('start') === 'lesson') {
   const saved = loadLocal();
   if (!saved || !saved.doc) {
-    openDoc(blankDoc('lesson'));
+    const fresh=blankDoc('lesson');
+    fresh.meta.school='중학교';
+    fresh.flow.forEach((r,i)=>r.min=[5,10,25,5][i]);
+    openDoc(fresh);
   } else if (saved.doc.docType === 'lesson') {
     doc = normalizeDoc(saved.doc);
     step = Math.min(STEP_NAMES.length, Math.max(1, Number(saved.step) || 1));
