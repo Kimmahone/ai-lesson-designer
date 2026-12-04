@@ -414,7 +414,7 @@ html[data-theme="dark"] .guide, html[data-theme="dark"] .step-card{background:va
         <li><b>문서 종류 선택</b> — 단원 설계안 또는 차시 설계안을 고르거나, 예시안을 불러옵니다.</li>
         <li><b>1~4단계 입력</b> — 기본 정보·개요 → 과정 중심 평가 → 유의사항 → 수업 흐름 순서로 채웁니다. 각 항목의 <b>📎 예시 보기</b>를 참고하세요.</li>
         <li><b>🤖 AI 초안 도우미</b> — 프롬프트를 복사해 챗봇(챗GPT·Gemini·클로드 등)에 붙여넣고, 응답(JSON)을 다시 붙여넣으면 초안이 자동으로 채워집니다. <b>AI 초안은 반드시 검토·수정 후 사용하세요.</b></li>
-        <li><b>미리보기·출력</b> — 완성된 양식을 확인하고 PDF(인쇄) 또는 DOCX로 내려받아 제출합니다.</li>
+        <li><b>미리보기·출력</b> — 완성된 양식을 확인하고 PDF(인쇄) 또는 한글(HWPX)로 내려받아 제출합니다.</li>
         <li>작성 내용은 이 브라우저에 <b>자동 저장</b>되며, JSON 파일로도 보관할 수 있습니다.</li>
       </ol>
     </details>
@@ -507,6 +507,8 @@ html[data-theme="dark"] .guide, html[data-theme="dark"] .step-card{background:va
 <div id="print-root"></div>
 <input type="file" id="file-input" accept=".json,application/json" style="display:none;">
 
+<script defer src="vendor/jszip.min.js"></script>
+<script defer src="hwpx.js?v=20261204"></script>
 <script src="standards-data.js"></script>
 <script src="secondary-2022.js?v=20261203"></script>
 <script>
@@ -1177,10 +1179,10 @@ function stepExport(){
     <p class="desc">완성된 양식을 확인하고 제출용 파일로 내려받으세요.</p>
     <div class="export-bar">
       <button class="btn primary" data-action="print-doc">🖨️ PDF로 저장 (인쇄)</button>
-      <button class="btn accent" data-action="download-doc">📄 DOCX(워드·한글용) 다운로드</button>
+      <button class="btn accent" data-action="download-hwpx">📄 한글(HWPX) 다운로드</button>
       <button class="btn" data-action="download-json">💾 JSON 저장 (재편집용)</button>
     </div>
-    <p class="hint">원본 1쪽 양식(A4 가로) 그대로 출력됩니다. 🖨️ 인쇄 창에서 <b>대상: PDF로 저장</b>, 용지 <b>A4</b>, 여백 <b>없음(기본)</b>을 확인하세요. 📄 DOCX 파일은 MS워드·한글(HWP)에서 열어 마무리 편집 후 저장할 수 있어요.</p>
+    <p class="hint"><b>PDF</b>는 미리보기 그대로 A4 가로 1쪽에 저장합니다. <b>한글(HWPX)</b>은 수업 흐름을 편집 가능한 표로 바꾸며, 내용이 길면 다음 쪽으로 이어집니다.</p>
     <div style="height:8px"></div>
     <label>작성 점검</label>
     <ul class="check-list" id="check-list"></ul>
@@ -1604,7 +1606,11 @@ document.addEventListener('click', e=>{
       toast('JSON 파일로 저장했어요. 홈 화면 [불러오기]로 다시 열 수 있어요.');
       break;
     }
-    case 'download-doc': downloadWordDoc(); break;
+    case 'download-hwpx': if (typeof exportDesignHwpx === 'function' && window.JSZip) {
+        exportDesignHwpx(btn);
+      } else {
+        toast('한글 저장 도구를 불러오지 못했어요. JSON으로 백업한 뒤 새로고침해 주세요.');
+      } break;
     case 'import-json': $('#file-input').click(); break;
 
     case 'open-std': openStdModal(btn.dataset.mode || 'standards', idx); break;
@@ -1866,114 +1872,6 @@ function renderStdList(limit=60){
   $('#std-count').textContent=`2022 개정 · ${school} · ${items.length.toLocaleString()}건`;
 }
 function stdFind(id){return catalog[Number(id)]}
-
-/* ═══════════════════ DOCX(워드용 HTML) 내보내기 ═══════════════════ */
-function wordActsHTML(text){
-  const lines = String(text||'').split('\n').map(s=>s.trim()).filter(Boolean);
-  return lines.map(l=>{
-    if(/^[-–]/.test(l)) return `<p style="margin:0 0 0 14pt;">- ${esc(l.replace(/^[-–]\s*/,''))}</p>`;
-    return `<p style="margin:0;">▪ ${esc(l.replace(/^[▪■•*]\s*/,''))}</p>`;
-  }).join('') || '<p style="margin:0;">&nbsp;</p>';
-}
-function wordLines(text, bullet){
-  const lines = String(text||'').split('\n').map(s=>s.trim()).filter(Boolean);
-  if(!lines.length) return '&nbsp;';
-  return lines.map(l=>esc((bullet||'')+l.replace(/^[·•-]\s*/,''))).join('<br>');
-}
-function wordInline(text){
-  const lines = String(text||'').split('\n').map(s=>s.replace(/^[·•\-–]\s*/,'').trim()).filter(Boolean);
-  if(!lines.length) return '&nbsp;';
-  return lines.map(l=>`<span style="white-space:nowrap;">·&nbsp;${esc(l)}</span>`).join('&nbsp;&nbsp;&nbsp;');
-}
-function downloadWordDoc(){
-  const u = doc.docType==='unit';
-  const m = doc.meta, o = doc.overview;
-  const L = u ? ['핵심 아이디어','탐구 질문','단원 재구성 의도'] : ['수업 주제','탐구 질문','수업 의도'];
-  const lblStyle = 'background:#EEF2F7;font-weight:bold;text-align:center;vertical-align:middle;';
-
-  const metaRow = `<tr><td style="${lblStyle}" width="90">학년-학기</td><td width="110">${esc(m.gradeSemester)}</td><td style="${lblStyle}" width="60">단원</td><td>${esc(m.unit)}</td><td style="${lblStyle}" width="55">차시</td><td width="90">${esc(m.period)}</td><td style="${lblStyle}" width="55">대상</td><td width="120">${esc(m.target)}</td><td style="${lblStyle}" width="80">지도교사</td><td width="90">${esc(m.teacher)}</td></tr>`;
-
-  const overview = `
-  <table border="1" cellspacing="0" cellpadding="5" width="100%" style="border-collapse:collapse;">${metaRow}</table>
-  <table border="1" cellspacing="0" cellpadding="5" width="100%" style="border-collapse:collapse;margin-top:-1px;">
-    <tr><td style="${lblStyle}" width="100">${L[0]}</td><td width="42%">${esc(o.topic)}</td><td style="${lblStyle}" width="110">성취기준</td><td>${wordLines(o.standards)}</td></tr>
-    <tr><td style="${lblStyle}">${L[1]}</td><td>${esc(o.question)}</td><td style="${lblStyle}">AI·디지털 도구</td><td>${wordInline(o.tools)}</td></tr>
-    <tr><td style="${lblStyle}">${L[2]}</td><td>${esc(o.intent)}</td><td style="${lblStyle}">학생 및 과제 분석</td><td>${wordLines(o.analysis,'· ')}</td></tr>
-  </table>`;
-
-  const assessRows = doc.assessment.map(r=>
-    `<tr>${u?'':`<td style="${lblStyle}">${esc(r.domain)}</td>`}<td>${esc(r.element)}</td><td>${esc(r.adv)}</td><td>${esc(r.base)}</td><td>${esc(r.low)}</td><td>${esc(r.method)}</td></tr>`
-  ).join('');
-  const assess = `
-  <table border="1" cellspacing="0" cellpadding="5" width="100%" style="border-collapse:collapse;">
-    <tr>${u?'':`<th style="${lblStyle}" rowspan="2" width="60">영역</th>`}<th style="${lblStyle}" rowspan="2" width="22%">평가요소</th><th style="${lblStyle}" colspan="3">피드백</th><th style="${lblStyle}" rowspan="2" width="14%">평가도구(방법)</th></tr>
-    <tr><th style="${lblStyle}">심화</th><th style="${lblStyle}">기본</th><th style="${lblStyle}">기초</th></tr>
-    ${assessRows}
-  </table>`;
-
-  const cautions = `
-  <table border="1" cellspacing="0" cellpadding="6" width="100%" style="border-collapse:collapse;">
-    <tr><td>${doc.cautions.map(c=>`<p style="margin:2pt 0;">✔ ${esc(c)}</p>`).join('') || '&nbsp;'}</td></tr>
-  </table>`;
-
-  let flow;
-  if(u){
-    flow = `
-    <table border="1" cellspacing="0" cellpadding="5" width="100%" style="border-collapse:collapse;">
-      <tr><th style="${lblStyle}" width="70">차시</th><th style="${lblStyle}">차시 주제 및 활동</th><th style="${lblStyle}" width="24%">도구·역할</th><th style="${lblStyle}" width="90">탐구 유형</th></tr>
-      ${doc.flow.map(f=>`<tr>
-        <td style="text-align:center;vertical-align:middle;font-weight:bold;">${esc(f.range)}</td>
-        <td><p style="margin:0;font-weight:bold;">${esc(f.topic)}</p>${wordActsHTML(f.acts)}</td>
-        <td><p style="margin:0;"><b>도구:</b> ${esc(f.tool)}</p><p style="margin:0;"><b>역할:</b> ${esc(f.role)}</p></td>
-        <td style="text-align:center;vertical-align:middle;">${esc(f.inquiry)}</td>
-      </tr>`).join('')}
-    </table>`;
-  }else{
-    const total = doc.flow.reduce((s,f)=>s+(parseInt(f.min,10)||0),0);
-    flow = `
-    <table border="1" cellspacing="0" cellpadding="5" width="100%" style="border-collapse:collapse;">
-      <tr><th style="${lblStyle}" rowspan="2" width="85">단계(분)</th><th style="${lblStyle}" rowspan="2">활동</th><th style="${lblStyle}" rowspan="2" width="22%">도구·역할</th><th style="${lblStyle}" colspan="3">학습 형태</th></tr>
-      <tr><th style="${lblStyle}" width="40">전체</th><th style="${lblStyle}" width="40">모둠</th><th style="${lblStyle}" width="40">개별</th></tr>
-      ${doc.flow.map(f=>`<tr>
-        <td style="text-align:center;vertical-align:middle;"><b>${esc(f.stage)}</b><br>(${f.min||0}분)</td>
-        <td><p style="margin:0;font-weight:bold;">${esc(f.title)}</p>${wordActsHTML(f.acts)}</td>
-        <td><p style="margin:0;"><b>도구:</b> ${esc(f.tool)}</p><p style="margin:0;"><b>역할:</b> ${esc(f.role)}</p></td>
-        ${GROUPINGS.map(g=>`<td style="text-align:center;vertical-align:middle;">${f.grouping.includes(g)?'●':''}</td>`).join('')}
-      </tr>`).join('')}
-      <tr><td colspan="6" style="text-align:right;font-weight:bold;background:#F8FAFC;">총 ${total}분</td></tr>
-    </table>`;
-  }
-
-  const secT = t=>`<p style="font-size:13pt;font-weight:bold;margin:14pt 0 5pt;">■ ${t}</p>`;
-  const pageBreak = '';
-
-  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-<head><meta charset="utf-8"><title>${esc(docTitleText())}</title>
-<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
-<style>
-@page WordSection1 { size:841.95pt 595.35pt; mso-page-orientation:landscape; margin:42pt 46pt; }
-div.WordSection1 { page:WordSection1; }
-body { font-family:"맑은 고딕","Malgun Gothic",sans-serif; font-size:10pt; line-height:1.4; }
-table { border-collapse:collapse; }
-td, th { border:0.75pt solid #333333; font-size:9.5pt; vertical-align:top; }
-p { margin:0; }
-</style></head>
-<body><div class="WordSection1">
-<p style="text-align:center;font-size:17pt;font-weight:bold;margin:6pt 0 12pt;">${esc(docTitleText())}</p>
-${overview}
-${secT((u?'단원':'차시')+' 교수·학습 설계')}
-${flow}
-${pageBreak}
-${secT('과정 중심 평가')}
-${assess}
-${secT('AI·디지털 활용 유의사항')}
-${cautions}
-</div></body></html>`;
-
-  const name = `AI디지털_${u?'단원':'차시'}설계안_${sanitizeName(m.subject)}_${sanitizeName(m.unit)}.doc`;
-  download(name, '﻿'+html, 'application/msword;charset=utf-8');
-  toast('DOCX(워드) 파일로 저장했어요. 워드나 한글에서 열어 마무리하세요!');
-}
 
 /* ═══════════════════ 테마 ═══════════════════ */
 function applyTheme(t){
